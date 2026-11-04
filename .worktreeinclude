@@ -1,0 +1,19 @@
+# Gitignored files copied into every new worktree.
+#
+# Read by Claude Code (--worktree, subagent worktrees, desktop parallel
+# sessions) and by the Codex app (its managed worktrees). Both use .gitignore
+# syntax and copy a file only if it matches a line here AND is gitignored, so
+# tracked files are never duplicated. Codex never overwrites a file that
+# already exists in the new worktree.
+#
+# Name files, not globs. Everything listed here lands in every worktree, and
+# `npm run build` packages the working tree, so a broad pattern carries
+# whatever happens to be lying around in the main checkout into a release.
+
+# Notarization credentials (APPLE_ID, APPLE_ID_PASSWORD, APPLE_TEAM_ID), read by
+# scripts/build-signed.js, scripts/notarize.js and scripts/check-notarization-status.js.
+# Without it a worktree cannot sign or notarize; the 2.8.2 release was cut from
+# a clean worktree with this file linked in by hand (release skill, step 1b).
+# Anchored with a leading slash so only the root .env matches, not a .env at
+# any depth.
+/.env
