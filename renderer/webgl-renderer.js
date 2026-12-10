@@ -738,11 +738,31 @@
                     congestion_pooling: true,
                     reading_span: true,
                     reading_span_strength: 1.0,
-                    compute_tier: 0
+                    compute_tier: 0,
+                    // Chromatic keys: seven modes carry none, and a missing default
+                    // here reached the uniform as NaN once chromatic pooling was on.
+                    chromatic_pooling: false,
+                    rg_decay: 0.072,
+                    rg_freq_decay: 0.003,
+                    yv_decay: 0.014,
+                    yv_freq_decay: 0.008,
+                    supra_exponent: 0.5,
+                    ecc_scaling: 0.75,
+                    crowding_density_threshold: 0.3,
+                    crowding_density_steepness: 20.0
                 };
+
+                // Runtime state that is not a mode property and has no override flag.
+                // This rebuild runs every frame; without carrying these, Foveal
+                // Passthrough was off whatever the menu said, and Comfort Mode's
+                // radius was wiped between scrutinizer.js setting it and the upload.
+                const savedFoveaProtect = this.config.fovea_protect;
+                const savedComfortRadius = this.config.comfort_radius;
 
                 this.config = { ...defaults };
                 this.config.show_congestion = savedShowCongestion;
+                this.config.fovea_protect = savedFoveaProtect ?? true;
+                this.config.comfort_radius = Number.isFinite(savedComfortRadius) ? savedComfortRadius : 0.0;
                 // Defer chromatic override restore until after mode config loads (below)
 
                 // Try registry-based lookup first
@@ -778,6 +798,9 @@
                         this.config.cmf_enabled = p.cmf_enabled ?? defaults.cmf_enabled;
                         this.config.cmf_a = p.cmf_a ?? defaults.cmf_a;
                         this.config.cmf_color_sigma = p.cmf_color_sigma ?? defaults.cmf_color_sigma;
+                        this.config.ecc_scaling = p.ecc_scaling ?? defaults.ecc_scaling;
+                        this.config.crowding_density_threshold = p.crowding_density_threshold ?? defaults.crowding_density_threshold;
+                        this.config.crowding_density_steepness = p.crowding_density_steepness ?? defaults.crowding_density_steepness;
                         this.config.congestion_pooling = p.congestion_pooling ?? defaults.congestion_pooling;
                         this.config.chromatic_pooling = p.chromatic_pooling ?? defaults.chromatic_pooling;
                         this.config.rg_decay = p.rg_decay ?? defaults.rg_decay;
