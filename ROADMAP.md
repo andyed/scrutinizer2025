@@ -1,6 +1,6 @@
 # Scrutinizer Roadmap
 
-Last updated: 2026-10-20 (v2.8.1 released)
+Last updated: 2026-12-10 (v2.9.1 released)
 
 ## What's implemented
 
@@ -67,6 +67,30 @@ Active design documents in [`docs/specs/`](docs/specs/). Completed specs are in 
 ---
 
 ## Open work
+
+### Scripted studies and protocols
+
+Scrutinizer runs moderated studies today from links: one task per Study Link, or 2–8 ordered tasks per session link, with in-app consent and debrief and a local session folder (macOS, v2.8.0 and later). The plan below takes that to a study run from a protocol file, with counterbalanced conditions and one re-analyzable record per session.
+
+| # | Step | Done when | Depends on | Spec |
+|---|------|-----------|------------|------|
+| 1 | **Capture foundation** | A session writes a per-task CSV and a per-fixation JSON of pipeline state (MIP level, density gate, saliency, availability at AOI centroids) on one clock; captures pin the display scale and record it | — | [session-capture-procedural-replay.md](docs/specs/session-capture-procedural-replay.md), [phase-3-usability-foundation.md](docs/sprucing/phase-3-usability-foundation.md) (P3-2) |
+| 2 | **Pilot** | Two or three moderated sessions run with the signed build and the practitioner guide; findings memo written | — | [wave-plan-2026-07.md](docs/sprucing/wave-plan-2026-07.md) |
+| 3 | **Control plane** | A `127.0.0.1` server, enabled only by `CONTROL_PORT`, sets mode, effect and fixation without a restart, reports state including the compute tier, and exports an event log; neither it nor `TEST_MODE` changes saved settings | — | [phase-2-automation-ergonomics.md](docs/sprucing/phase-2-automation-ergonomics.md) (P2-1 to P2-3) |
+| 4 | **Protocol files** | A study definition in the [human-subjects config format](docs/specs/human_subjects_data_collection.md) expands to conditions × trials with Latin-square counterbalancing (unit-tested), launches through `scrutinizer://v1/study/run`, and emits sessions in the existing session-link format | 1, 3 | [phase-3-usability-foundation.md](docs/sprucing/phase-3-usability-foundation.md) (P3-1), [usability-study-multi-task-sessions.md](docs/specs/usability-study-multi-task-sessions.md) |
+| 5 | **Click-to-reveal paradigm** | A BubbleView-style task records clicks and produces a page-space attention map comparable to `capture-fullpage-gazeplot.js` output; ships with a tutorial | 1, 4 | P3-3 |
+| 6 | **Behavioral measures** | clicksense, approach-retreat and reading-doppler run in the app during a session and write to the session folder, with no cloud sink | 1 | P3-4 |
+| 7 | **Study Workbench** | A browser app admits session folders that pass integrity checks, computes time on task, pointer distance and click counts, replays sessions, authors protocols and moderator packets, and drafts an ISO 25062:2025 report | 1 | [study-workbench-webapp.md](docs/specs/study-workbench-webapp.md) |
+| 8 | **Reach** | Study Links are delivered on Windows; Linux packaging is release-verified; a jsPsych plugin lets researchers compare the peripheral pipeline with Gaussian blur | 3 (plugin) | [usability-study-deep-links.md](docs/specs/usability-study-deep-links.md), [JSPSYCH_INTEGRATION_SPEC.md](docs/JSPSYCH_INTEGRATION_SPEC.md) |
+
+Where each step stands on 2026-12-10:
+
+- **1.** Trail and page-image capture ship in v2.9.0 and later, and `check:study` gates each release at 2x and 1x. The fused CSV and JSON export and the display-scale pin are open.
+- **2.** Not yet run.
+- **3–6, 8.** Not started. Windows NSIS packaging is configured; Study Link delivery there is not implemented.
+- **7.** Session import, integrity checks and a first replay (pointer path, click markers, dwell heatmap) are built. The app is not hosted yet.
+
+Not in this plan: eye-tracker or webcam gaze input, and any server. Session folders are the only interchange format, and they stay on the researcher's machine.
 
 ### Biological fidelity
 

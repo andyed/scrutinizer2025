@@ -97,6 +97,27 @@ Resolution falloff across all stages follows a [cortical magnification function]
 
 ---
 
+## Scripted Studies and Protocols
+
+**Today (macOS, v2.8.0 and later).** A Study Link starts a usability task from a browser instruction sheet. A session link (`scrutinizer://v1/session/start`) carries 2–8 ordered tasks, each with its instruction and rendering condition. The participant consents in the app, works through the tasks, and ends on a debrief. A recorded study saves task timing, pointer and interaction trails, and page images to a session folder on that computer. It records no video or audio and uploads nothing. Build links with the [Study Link Builder](https://andyed.github.io/scrutinizer-www/study-link-builder.html); the procedure is in the [practitioner guide](docs/tutorials/usability-testing-practitioner-guide.md).
+
+**Planned.** A study should run from a protocol file: one definition of tasks, conditions, trials per condition and counterbalancing that Scrutinizer loads and runs from consent to debrief, writing a local record per session that can be analyzed again later. The steps, roughly in order:
+
+| Step | What it adds | Status |
+|---|---|---|
+| Capture foundation | One clock for every stream; a per-task CSV and a per-fixation JSON of pipeline state; display scale pinned for captures | Trails and page images shipped; the fused export is open |
+| Pilot | Two or three moderated sessions with the signed build, and a findings memo | Open |
+| Control plane | A localhost-only interface, off by default, that sets mode, effect and fixation on a running app, reads its state and exports an event log | Planned |
+| Protocol files | Loads a study definition, expands conditions × trials, applies Latin-square counterbalancing, and launches through the reserved `scrutinizer://v1/study/run` route | Planned |
+| Click-to-reveal paradigm | A BubbleView-style task (Kim et al. 2017) with a tutorial; attention maps in the same page coordinates as the gaze-plot pipeline | Planned |
+| Behavioral measures | [Click latency](https://github.com/andyed/clicksense), [approach–retreat episodes](https://github.com/andyed/approach-retreat) and [paragraph reading time](https://github.com/andyed/reading-doppler), written to the session folder | Planned |
+| Study Workbench | A browser app that imports session folders, checks them, computes measures, replays sessions, authors protocols and moderator packets, and drafts an ISO 25062:2025 report | Import, checks and first replay built; not yet hosted |
+| Reach | Study Links on Windows, Linux packaging, a jsPsych plugin | Planned |
+
+The Workbench proceeds alongside the other steps. Eye-tracker and webcam gaze input are outside this plan, and so is any server: session data stays in local files. Specs and the dependency order are in the [roadmap](ROADMAP.md#scripted-studies-and-protocols).
+
+---
+
 ## Validation & Reproducibility
 
 Five validation waves test the chromatic, spatial-frequency, crowding, saliency and mixed-density stages against published data from 1970–2025. Mode 17 length-tuning, the oblique effect, and the isolated-versus-flanked crowding asymmetry (Wave 7c) are not yet validated against human data.
@@ -258,6 +279,7 @@ node cli/scrutinizer-audit.js --sitemap https://example.com/sitemap.xml --fail-a
 - [v1.8: Scientific Accuracy Audit](https://andyed.github.io/scrutinizer-www/blog/2026-03-03-v1.8.html): blog post on M-scaling corrections and Feature Congestion launch
 - [Foveal Calibration Logic](docs/foveal-calibration-logic.md): psychophysics of the calibration tool
 - [Simulation Limitations](docs/simulation-limitations.md): detailed gap analysis
+- [Roadmap](ROADMAP.md): open work, including the plan for scripted studies and protocols
 - [Developer's Guide](docs/developers_guide.md): architecture, extension patterns, adding custom modes
 
 ---
