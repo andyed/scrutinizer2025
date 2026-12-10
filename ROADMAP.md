@@ -112,6 +112,10 @@ Active design documents in [`docs/specs/`](docs/specs/). Completed specs are in 
 
 ## Release history
 
+### v2.9.1: Menu and settings fixes (2026-12-10)
+- A new install keeps its foveal radius; Go → Back / Forward, Foveal Shape and Comfort Mode work from the menu
+- Foveal Passthrough is on by default and follows its menu item
+
 ### v2.9.0: Capture fixes (2026-11-04)
 - Recorded sessions save every task on 2x displays, and saved evidence is checked before analysis; `check:study` gates releases at 2x and 1x
 - Scroll registration holds when the compositor falls behind under GPU load
