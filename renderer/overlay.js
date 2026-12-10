@@ -350,6 +350,11 @@
             if (scrutinizer) scrutinizer.updateFovealRadius(radius, false);
         });
 
+        // Simulation → Foveal Shape. The render loop reads config.fovealAspectRatio each frame.
+        ipcRenderer.on('menu:set-aspect', (event, aspect) => {
+            if (scrutinizer && Number.isFinite(aspect) && aspect > 0) scrutinizer.config.fovealAspectRatio = aspect;
+        });
+
         // Listen for global enable/disable from toolbar or other windows
         ipcRenderer.on('settings:enabled-changed', (event, enabled) => {
             if (fovealEnabled !== enabled) {

@@ -254,7 +254,7 @@ function rebuildMenu() {
     // Ensure settings are initialized
     const radius = currentRadius || 180;
     const blur = currentBlur || 10;
-    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false));
+    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false, { navigateHistory }));
     Menu.setApplicationMenu(menu);
 
     // Explicitly set for all non-HUD windows (Windows/Linux)
@@ -724,38 +724,6 @@ ipcMain.on('hud:capture:request', async (event) => {
     }
 });
 
-// Legacy handler
-ipcMain.on('capture:request', async (event) => {
-    const windows = BrowserWindow.getAllWindows();
-    const win = windows.find(w => w.scrutinizerHud && w.scrutinizerHud.webContents === event.sender);
-
-    if (win && win.scrutinizerView && win.scrutinizerHud) {
-        try {
-            // Performance Optimization: 1:1 Capture Fidelity (legacy handler)
-            const bounds = win.scrutinizerView.getBounds();
-            const captureRect = {
-                x: 0,
-                y: 0,
-                width: bounds.width,
-                height: bounds.height
-            };
-
-            const image = await win.scrutinizerView.webContents.capturePage(captureRect);
-            const buffer = image.toBitmap();
-            const size = image.getSize();
-
-            // Send back to HUD window (where canvas lives)
-            win.scrutinizerHud.webContents.send('frame-captured', {
-                buffer: buffer,
-                width: size.width,
-                height: size.height
-            });
-        } catch (err) {
-            console.error('[Main] Capture error:', err);
-        }
-    }
-});
-
 // Handle new window requests from preload script (target="_blank" links)
 ipcMain.on('open-new-window', (event, url) => {
     console.log('[Main] Received open-new-window request:', url);
@@ -801,6 +769,8 @@ ipcMain.on('browser:mousemove', (event, x, y, zoom = 1.0, meta = null) => {
     const windows = BrowserWindow.getAllWindows();
     // Find the window that owns this content view
     const win = windows.find(w => w.scrutinizerView && w.scrutinizerView.webContents === event.sender);
+    // Read by that window's polling fallback, which only runs while DOM events are absent.
+    if (win) win.lastDOMEventTime = Date.now();
     forwardPointerToHud(win, x, y, zoom, inputGating.pointerSource(meta));
 });
 
@@ -1380,8 +1350,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
         contentView.webContents.send('browser:force-scan');
 
         if (!hudWindow.isDestroyed() && hudWindow.webContents && !hudWindow.webContents.isDestroyed()) {
-            hudWindow.webContents.send('hud:browser:did-finish-load');
-            hudWindow.webContents.send('browser:did-finish-load'); // Legacy
+            hudWindow.webContents.send('browser:did-finish-load');
         }
         // Update Toolbar
         if (toolbarView.webContents && !toolbarView.webContents.isDestroyed()) {
@@ -1482,8 +1451,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
         if (url && url.startsWith(STUDY_INTERSTITIAL_URL)) return;
         console.log(`[Main] ${eventType}: ${url}`);
         if (!hudWindow.isDestroyed() && hudWindow.webContents && !hudWindow.webContents.isDestroyed()) {
-            hudWindow.webContents.send('hud:browser:did-navigate', url);
-            hudWindow.webContents.send('browser:did-navigate', url); // Legacy
+            hudWindow.webContents.send('browser:did-navigate', url);
         }
         // Update Toolbar
         if (toolbarView.webContents && !toolbarView.webContents.isDestroyed()) {
@@ -1570,8 +1538,6 @@ function createScrutinizerWindow(startUrl, options = {}) {
             console.log('[Main] HUD loaded. Sending init-state.');
             hudWindow.webContents.send('browser:scroll', win.latestBrowserScroll);
             hudWindow.webContents.send('browser:inner-scroll', win.latestInnerScroll || null);
-            hudWindow.webContents.send('hud:settings:radius-options', RADIUS_OPTIONS);
-            hudWindow.webContents.send('settings:radius-options', RADIUS_OPTIONS); // Legacy
 
             // Pass current state to new window
             // Only show welcome popup on first window (when mainWindow doesn't exist yet)
@@ -1594,8 +1560,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
             initialState.showWelcome = isFirstWindow ? initialState.showWelcome : false;
 
             console.log('[Main] Sending state to HUD:', JSON.stringify(initialState));
-            hudWindow.webContents.send('hud:settings:init-state', initialState);
-            hudWindow.webContents.send('settings:init-state', initialState); // Legacy
+            hudWindow.webContents.send('settings:init-state', initialState);
             sendStudyRuntimeState(win, { resetMemory: false });
         }
     });
@@ -1606,21 +1571,9 @@ function createScrutinizerWindow(startUrl, options = {}) {
     // This works as a FALLBACK when DOM events are blocked by modals/popups
     // We still prefer DOM events when available (they carry element context)
     let mousePollingInterval = null;
-    let lastDOMEventTime = Date.now();
-    let mouseEventCount = 0; // Added for logging, as used in the provided snippet
-
-    // Listen for DOM events and update timestamp
-    ipcMain.on('browser:mousemove', (event, x, y, zoom = 1.0, meta = null) => {
-        lastDOMEventTime = Date.now();
-        mouseEventCount++;
-        // Log every 60th event
-        if (mouseEventCount % 60 === 0) {
-            console.log(`[Main] Received DOM mousemove: (${x}, ${y}), zoom=${zoom}`);
-        }
-        const windows = BrowserWindow.getAllWindows();
-        const win = windows.find(w => w.scrutinizerView && w.scrutinizerView.webContents === event.sender);
-        forwardPointerToHud(win, x, y, zoom, inputGating.pointerSource(meta));
-    });
+    // The DOM pointer handler is registered once, above (ipcMain 'browser:mousemove');
+    // it stamps the owning window, so the fallback below knows when DOM events stop.
+    win.lastDOMEventTime = Date.now();
 
     const startMousePolling = () => {
         if (mousePollingInterval) {
@@ -1656,7 +1609,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
             }
 
             // Only use polling if DOM hasn't sent events recently (modal blocking)
-            const timeSinceDOM = Date.now() - lastDOMEventTime;
+            const timeSinceDOM = Date.now() - win.lastDOMEventTime;
             if (timeSinceDOM < 20) return; // Reduced from 100ms for faster dropdown response
 
             try {
@@ -3448,7 +3401,7 @@ function runIntegrationTest() {
 
                 // Apply overrides if present
                 if (testRadius !== null) {
-                    mainWindow.scrutinizerHud.webContents.send('menu:set-foveal-radius', testRadius);
+                    mainWindow.scrutinizerHud.webContents.send('menu:set-radius', testRadius);
                 }
                 if (testIntensity !== null) {
                     mainWindow.scrutinizerHud.webContents.send('menu:set-intensity', testIntensity);
@@ -4392,7 +4345,7 @@ function runBatchCapture() {
 
                 // Apply radius override
                 if (shot.radius) {
-                    mainWindow.scrutinizerHud.webContents.send('menu:set-foveal-radius', parseFloat(shot.radius));
+                    mainWindow.scrutinizerHud.webContents.send('menu:set-radius', parseFloat(shot.radius));
                 }
 
                 // Set mode
@@ -4892,7 +4845,7 @@ function handleCalibrationComplete(win, radius) {
     const windows = BrowserWindow.getAllWindows();
     windows.forEach(w => {
         if (w.scrutinizerHud && !w.scrutinizerHud.isDestroyed()) {
-            w.scrutinizerHud.webContents.send('settings:radius-changed', radius);
+            w.scrutinizerHud.webContents.send('menu:set-radius', radius);
             w.scrutinizerHud.webContents.send('settings:enabled-changed', currentEnabled);
         }
         if (w.toolbarView && !w.toolbarView.webContents.isDestroyed()) {
@@ -4917,7 +4870,7 @@ ipcMain.on('calibration-complete', (event, radius) => {
     const windows = BrowserWindow.getAllWindows();
     windows.forEach(win => {
         if (win.scrutinizerHud && !win.scrutinizerHud.isDestroyed()) {
-            win.scrutinizerHud.webContents.send('settings:radius-changed', radius);
+            win.scrutinizerHud.webContents.send('menu:set-radius', radius);
         }
     });
 

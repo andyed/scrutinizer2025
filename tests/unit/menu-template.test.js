@@ -146,3 +146,24 @@ describe('buildMenuTemplate — Study mode lock', () => {
         expect(exit.enabled).toBe(false);
     });
 });
+
+describe('buildMenuTemplate — Go → Back / Forward', () => {
+    it('navigates through the action main passes in', () => {
+        const calls = [];
+        const noop = () => {};
+        const { BrowserWindow } = require('electron');
+        const win = {};
+        const original = BrowserWindow.getFocusedWindow;
+        BrowserWindow.getFocusedWindow = () => win;
+        try {
+            const template = buildMenuTemplate(noop, noop, 45, 10, false, 0, 0, 0, false, false, 256, 512, 0, false,
+                { navigateHistory: (w, direction) => calls.push([w, direction]) });
+            const go = findSubmenu(template, 'Go');
+            go.find(i => i.label === 'Back').click();
+            go.find(i => i.label === 'Forward').click();
+        } finally {
+            BrowserWindow.getFocusedWindow = original;
+        }
+        expect(calls).toEqual([[win, 'back'], [win, 'forward']]);
+    });
+});

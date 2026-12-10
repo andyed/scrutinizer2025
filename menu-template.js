@@ -2,7 +2,7 @@ const { app, shell } = require('electron');
 
 const { RADIUS_OPTIONS, ASPECT_OPTIONS, INTENSITY_OPTIONS } = require('./shared/constants.json');
 
-function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, currentBlur = 10, currentMobileEmulation = false, currentAestheticMode = 0, currentCongestionMode = 0, currentEccentricityMode = 0, currentSaliencyMapOn = false, currentStructureMapOn = false, currentSaliencyResolution = 256, currentCongestionResolution = 512, currentVisualMemory = 0, studyMode = false) {
+function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, currentBlur = 10, currentMobileEmulation = false, currentAestheticMode = 0, currentCongestionMode = 0, currentEccentricityMode = 0, currentSaliencyMapOn = false, currentStructureMapOn = false, currentSaliencyResolution = 256, currentCongestionResolution = 512, currentVisualMemory = 0, studyMode = false, actions = {}) {
     const isMac = process.platform === 'darwin';
     const { BrowserWindow } = require('electron');
 
@@ -200,10 +200,9 @@ function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, 
                     accelerator: process.platform === 'darwin' ? 'Cmd+Left' : 'Alt+Left',
                     click: () => {
                         const win = BrowserWindow.getFocusedWindow();
-                        if (win && win.scrutinizerHud) {
-                            // Send IPC to use the debounced navigation handler
-                            win.scrutinizerHud.webContents.send('menu:navigate-back');
-                        }
+                        // Main owns history: it applies the study floor that keeps a
+                        // participant from leaving the task pages.
+                        if (win && actions.navigateHistory) actions.navigateHistory(win, 'back');
                     }
                 },
                 {
@@ -211,10 +210,9 @@ function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, 
                     accelerator: process.platform === 'darwin' ? 'Cmd+Right' : 'Alt+Right',
                     click: () => {
                         const win = BrowserWindow.getFocusedWindow();
-                        if (win && win.scrutinizerHud) {
-                            // Send IPC to use the debounced navigation handler
-                            win.scrutinizerHud.webContents.send('menu:navigate-forward');
-                        }
+                        // Main owns history: it applies the study floor that keeps a
+                        // participant from leaving the task pages.
+                        if (win && actions.navigateHistory) actions.navigateHistory(win, 'forward');
                     }
                 },
                 { type: 'separator' },
