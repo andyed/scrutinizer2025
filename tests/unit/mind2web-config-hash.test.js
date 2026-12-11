@@ -68,7 +68,13 @@ const FRAG_PATH = path.join(REPO_ROOT, 'renderer/shaders/peripheral.frag');
 // have rescanned the DOM. Wikipedia captures of the same build differ from launch to launch
 // (~8.7k pixels by one level), and a paired capture of this build and the scroll-lock build
 // matched byte for byte. validate() and validateLive() pass.
-const EXPECTED_HASH_PREFIX = 'f06461883849';
+// Refreshed 2026-12-11 (dog_e2 revert): modes 10, 14, 16 and 17 return to dog_e2 0.15, so the
+// Arm-0 pipeline snapshot's dog_e2 went 0.10 -> 0.15 and modes.json's blob SHA moved -> the
+// modes_json_drift_pin was refreshed -> the config's own hash moved. Mode 16 has cmf_enabled on,
+// and on that path sampleDoGReconstructed takes its cutoffs from cmf_a and never reads dog_e2,
+// so neither value changes a rendered pixel. Established by reading the shader; no capture was
+// compared. peripheral.frag is unchanged. validate() and validateLive() pass.
+const EXPECTED_HASH_PREFIX = '02df43b0c56d';
 
 describe('Mind2Web Arm-0 config hash', () => {
     let cfg;

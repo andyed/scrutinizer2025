@@ -159,7 +159,7 @@ Not in this plan: eye-tracker or webcam gaze input, and any server. Session fold
 - Mode 17 (Structural Chrome Suppression): V1 end-stopping-style suppression of long edges
 - Cortical pooling (modes 14/15) requests the adapter's full storage-buffer limit instead of silently falling back to MIP/DoG
 - Spurious peripheral structure removed: rod grain gated by local contrast, far-field DoG fragments washed toward the local mean
-- Includes v2.7.3 (tagged, never published): `acuity_loss` / `cortical_pooling` mode taxonomy, `dog_e2` 0.15 → 0.10 in the `acuity_loss` family
+- Includes v2.7.3 (tagged, never published): `acuity_loss` / `cortical_pooling` mode taxonomy, `dog_e2` 0.15 → 0.10 in the `acuity_loss` family (no rendered effect; reverted to 0.15 on 2026-12-11)
 
 ### v2.7.2: Visual Memory Init Fix (2026-04-06)
 - Fix visual memory silently activating on launch when set to Off (`0 || 20` falsy bug)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- `dog_e2` is back to 0.15 in modes 10, 14, 16 and 17. The 0.10 set in v2.7.3 never changed what these modes render: they have `cmf_enabled` on, and with it on `peripheral.frag` derives its band cutoffs from `cmf_a` and does not read `dog_e2`. Rendering is unchanged by this revert for the same reason. Mode 16's pipeline is byte-identical to mode 0's again, and the Mind2Web Arm-0 config and its pins are refreshed to match.
+
 ## [2.9.1] - 2026-12-10
 
 ### Fixed
@@ -144,6 +150,8 @@ Per `docs/next-steps-2026-04.md:38–42`, modes that claim peripheral pooling fi
   - `cortical_pooling`: mode 15. Aspirational sector-based geometry; research-only; falls back to acuity_loss behavior below the storage-buffer cap.
 
 ### Tuned
+
+*(Correction 2026-12-11: the entry below describes an effect that did not occur. Modes 10, 14 and 16 have `cmf_enabled` on, and on that path `peripheral.frag` derives band cutoffs from `cmf_a` and never reads `dog_e2`, so the change altered no rendered pixel. The values were reverted to 0.15; see Unreleased.)*
 
 - **`dog_e2` lowered 0.15 → 0.10 in the `acuity_loss` family** (modes 10, 14, 16). Sharper acuity falloff with eccentricity: modes in this family now produce visibly stronger peripheral degradation, especially in the parafovea and near periphery, while the foveal core stays preserved. Only this existing parameter changed; the M-scaling curve `s_min(e) = s₀ × (1 + e/E₂)` keeps its form. Mode 0 (no pooling_family), mode 15 (cortical_pooling), and modes 1/6/7/9/12/20 are untouched.
 

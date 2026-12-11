@@ -326,10 +326,13 @@ describe('Parameter sanity (modes.json regression guard)', function () {
 // ─── Mode 16: Text Baseline freeze ──────────────────────────────────────────
 //
 // text_baseline_m16 is the DOM-aware-perception-plan's baseline comparison arm
-// for 2IFC psychophysics validation. Originally a byte-identical clone of
-// mode 0's pipeline; v2.7.3 introduced the acuity_loss / cortical_pooling
-// taxonomy (next-steps-2026-04.md:38–42), authorizing divergence on tuning
-// knobs that differ per pooling_family. dog_e2 is the first such knob.
+// for 2IFC psychophysics validation. It is a byte-identical clone of mode 0's
+// pipeline. v2.7.3 introduced the acuity_loss / cortical_pooling taxonomy
+// (next-steps-2026-04.md:38–42) and let dog_e2 diverge (0.10 against 0.15).
+// That divergence rendered nothing: with cmf_enabled the shader derives band
+// cutoffs from cmf_a and never reads dog_e2. It was reverted on 2026-12-11, so
+// the knob list below is empty. A knob added to it must reach a code path that
+// mode 16 runs.
 //
 // See docs/dom-aware-perception-plan.md and docs/next-steps-2026-04.md.
 
@@ -339,7 +342,7 @@ describe('Mode 16 (text_baseline_m16) baseline freeze', function () {
     // Knobs authorized to diverge between mode 0 (no pooling_family) and
     // mode 16 (pooling_family: acuity_loss). All other pipeline fields must
     // remain byte-identical so the psychophysics comparison stays meaningful.
-    const ACUITY_LOSS_TUNING_KNOBS = ['dog_e2'];
+    const ACUITY_LOSS_TUNING_KNOBS = [];
 
     it('exists in modes.json', function () {
         expect(baseline).toBeDefined();

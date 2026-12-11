@@ -28,7 +28,7 @@
     "v1_animate": false,
     "v4_style_id": 0,
     "dog_enabled": true,
-    "dog_e2": 0.10,
+    "dog_e2": 0.15,
     "dog_sharpness": 0.0,
     "dog_oriented": true,
     "dog_orient_bias": 1.0,
@@ -61,7 +61,7 @@
 
   "modes_json_drift_pin": {
     "file": "shared/modes.json",
-    "file_blob_sha": "23e77f03e8efe20bbe28203843840b2c8caf1f06",
+    "file_blob_sha": "e874c632d70f964bdc3699ca2d543708c8d89606",
     "note": "Blob SHA of shared/modes.json at freeze. validateLive() re-reads the file and compares. Catches the mode-15-style silent drift where pipeline knobs are edited without updating the Arm-0 snapshot. Refreshed 2026-07-11 (P0-3): the only change since the prior pin (e2d9108…) was mode 17 METADATA — emptied a phantom `tests` array and reworded `architectural_purpose`; no pipeline knob and nothing in mode 16 / the mind2web Arm-0 path changed."
   },
 
