@@ -1,6 +1,14 @@
 const { app, shell } = require('electron');
 
 const { RADIUS_OPTIONS, ASPECT_OPTIONS, INTENSITY_OPTIONS } = require('./shared/constants.json');
+const modesRegistry = require('./shared/modes.json');
+
+// Whether a mode turns chromatic pooling on. Mirrors the renderer's lookup in
+// webgl-renderer.js updateConfigFromMode(): rounded id, missing key = false.
+function chromaticPoolingForMode(modeId) {
+    const entry = Object.values(modesRegistry.modes).find(m => m.id === Math.round(Number(modeId)));
+    return entry?.pipeline?.chromatic_pooling ?? false;
+}
 
 function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, currentBlur = 10, currentMobileEmulation = false, currentAestheticMode = 0, currentCongestionMode = 0, currentEccentricityMode = 0, currentSaliencyMapOn = false, currentStructureMapOn = false, currentSaliencyResolution = 256, currentCongestionResolution = 512, currentVisualMemory = 0, studyMode = false, actions = {}) {
     const isMac = process.platform === 'darwin';
@@ -580,8 +588,14 @@ function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, 
                         {
                             label: 'Chromatic Pooling (RG/YV)',
                             type: 'checkbox',
-                            checked: true,
-                            click: (menuItem) => sendToOverlays('menu:toggle-chromatic-pooling', menuItem.checked)
+                            // A manual toggle wins until the next mode switch; otherwise the mode decides.
+                            checked: typeof actions.chromaticPoolingOverride === 'boolean'
+                                ? actions.chromaticPoolingOverride
+                                : chromaticPoolingForMode(currentAestheticMode),
+                            click: (menuItem) => {
+                                sendToOverlays('menu:toggle-chromatic-pooling', menuItem.checked);
+                                app.emit('chromatic-pooling-changed', menuItem.checked);
+                            }
                         },
                         {
                             label: 'Saccadic Blindness',
@@ -1080,4 +1094,4 @@ function buildMenuTemplate(sendToRenderer, sendToOverlays, currentRadius = 180, 
     return template;
 }
 
-module.exports = { buildMenuTemplate, RADIUS_OPTIONS };
+module.exports = { buildMenuTemplate, RADIUS_OPTIONS, chromaticPoolingForMode };

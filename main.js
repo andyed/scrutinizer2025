@@ -72,6 +72,8 @@ let currentCongestionMode = 0;   // 0=Off, 1=Stats, 2=Heatmap, 3=Saliency vs Con
 let currentEccentricityMode = 0; // 0=Off, 1=Fovea, 2=+Parafovea, 3=+Periphery
 let currentSaliencyMapOn = false;
 let currentStructureMapOn = false;
+// Manual Chromatic Pooling toggle; null = follow the active mode. Cleared on mode switch.
+let currentChromaticPoolingOverride = null;
 let currentSaliencyResolution = 256; // 256, 512, or 1024
 let currentCongestionResolution = 512; // 256, 512, 1024, or 2048
 
@@ -254,7 +256,7 @@ function rebuildMenu() {
     // Ensure settings are initialized
     const radius = currentRadius || 180;
     const blur = currentBlur || 10;
-    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false, { navigateHistory }));
+    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false, { navigateHistory, chromaticPoolingOverride: currentChromaticPoolingOverride }));
     Menu.setApplicationMenu(menu);
 
     // Explicitly set for all non-HUD windows (Windows/Linux)
@@ -331,6 +333,12 @@ ipcMain.on('settings:page-changed', (event, url) => {
 app.on('aesthetic-mode-changed', (mode) => {
     if (activeStudy) return;
     currentAestheticMode = mode;
+    currentChromaticPoolingOverride = null; // the renderer drops its override in setAestheticMode()
+    rebuildMenu();
+});
+
+app.on('chromatic-pooling-changed', (on) => {
+    currentChromaticPoolingOverride = on;
     rebuildMenu();
 });
 
@@ -1825,6 +1833,7 @@ function applyRuntimeStateToGlobals(state) {
     currentEnabled = state.enabled;
     currentVisualMemory = state.visualMemory;
     currentComfortMode = state.comfortMode;
+    if (state.mode !== currentAestheticMode) currentChromaticPoolingOverride = null;
     currentAestheticMode = state.mode;
 }
 
