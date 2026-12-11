@@ -174,6 +174,21 @@ describe('Mind2Web Arm-0 config hash', () => {
         const emptyBlobSha = hasher.blobSha(Buffer.alloc(0));
         expect(emptyBlobSha).toBe('e69de29bb2d1d6434b8b29ae775ad8c2e48c5391');
     });
+
+    it('readRepoText() hashes a CRLF checkout like its LF blob (Windows, text=auto)', () => {
+        // A Windows checkout of modes.json is CRLF; its pin was taken from the LF blob.
+        const os = require('os');
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm2w-crlf-'));
+        try {
+            const lf = fs.readFileSync(MODES_PATH, 'utf-8').replace(/\r\n/g, '\n');
+            const crlfPath = path.join(dir, 'modes.json');
+            fs.writeFileSync(crlfPath, lf.replace(/\n/g, '\r\n'));
+            expect(hasher.blobSha(fs.readFileSync(crlfPath))).not.toBe(hasher.blobSha(Buffer.from(lf)));
+            expect(hasher.blobSha(hasher.readRepoText(crlfPath))).toBe(hasher.blobSha(Buffer.from(lf)));
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
 });
 
 describe('validateLive — filesystem drift detectors', () => {
