@@ -298,6 +298,26 @@ function parseStudyDeepLink(rawUrl, { radiusOptions = [], modeIds = [] } = {}) {
     return failure('UNSUPPORTED_ROUTE', 'This Scrutinizer version does not support that study link type.');
 }
 
+/**
+ * Pull a study link out of a process argv. Windows hands a protocol link to
+ * the app as a bare argument, both at cold launch (process.argv) and when a
+ * second instance forwards its argv to the running one ('second-instance');
+ * dev and test launches can pass --study-link=<url> on any platform.
+ * argv[0] is the executable and is skipped; Chromium may insert its own
+ * switches, so every remaining entry is checked. Returns the first link, or
+ * null. Only the scheme is checked here: parseStudyDeepLink validates the rest.
+ */
+function studyLinkFromArgv(argv) {
+    if (!Array.isArray(argv)) return null;
+    const prefix = `${STUDY_SCHEME}://`;
+    for (const arg of argv.slice(1)) {
+        if (typeof arg !== 'string') continue;
+        const raw = arg.startsWith('--study-link=') ? arg.slice('--study-link='.length) : arg;
+        if (raw.slice(0, prefix.length).toLowerCase() === prefix) return raw;
+    }
+    return null;
+}
+
 module.exports = {
     STUDY_SCHEME,
     STUDY_VERSION,
@@ -306,5 +326,6 @@ module.exports = {
     MAX_RAW_LINK_LENGTH,
     MIN_SESSION_TASKS,
     MAX_SESSION_TASKS,
-    parseStudyDeepLink
+    parseStudyDeepLink,
+    studyLinkFromArgv
 };

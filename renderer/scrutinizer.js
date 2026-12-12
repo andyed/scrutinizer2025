@@ -1278,6 +1278,9 @@
             const prevTier = this.renderer?.config.compute_tier || 0;
             this.aestheticMode = Number(mode);
             this.contentAnalysis.setAestheticMode(this.aestheticMode);
+            // A manual Chromatic Pooling toggle lasts until the next mode switch,
+            // so the new mode's own value applies and the menu check mark matches it.
+            if (this.renderer) this.renderer._chromaticPoolingOverride = undefined;
             const msg = `[Scrutinizer] Aesthetic Mode set to: ${this.aestheticMode}`;
             console.log(msg);
             ipcRenderer.send('log:renderer', msg);

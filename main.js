@@ -6,7 +6,7 @@ const { buildMenuTemplate, RADIUS_OPTIONS } = require('./menu-template');
 const settingsManager = require('./settings-manager');
 const { CALIBRATION_URL } = require('./renderer/config');
 const modesRegistry = require('./shared/modes.json');
-const { STUDY_SCHEME, parseStudyDeepLink } = require('./shared/study-deep-link');
+const { STUDY_SCHEME, parseStudyDeepLink, studyLinkFromArgv } = require('./shared/study-deep-link');
 const { buildStudyRuntimeState } = require('./shared/study-runtime-state');
 const { resolveTaskRuntimeState, buildSessionSummary, summaryFileName } = require('./shared/study-session');
 const {
@@ -72,6 +72,8 @@ let currentCongestionMode = 0;   // 0=Off, 1=Stats, 2=Heatmap, 3=Saliency vs Con
 let currentEccentricityMode = 0; // 0=Off, 1=Fovea, 2=+Parafovea, 3=+Periphery
 let currentSaliencyMapOn = false;
 let currentStructureMapOn = false;
+// Manual Chromatic Pooling toggle; null = follow the active mode. Cleared on mode switch.
+let currentChromaticPoolingOverride = null;
 let currentSaliencyResolution = 256; // 256, 512, or 1024
 let currentCongestionResolution = 512; // 256, 512, 1024, or 2048
 
@@ -236,25 +238,54 @@ app.on('open-url', (event, url) => {
     receiveStudyDeepLink(url);
 });
 
-// Argv intake: Windows cold-launch delivers the deep link as a bare argv
-// entry (per the v1 spec's Windows boundary), and --study-link=<url> gives
-// dev/test launches a protocol-free path (macOS registration only works
-// packaged). Runs before app ready, so the link buffers via pendingStudyLaunch.
-(function receiveArgvStudyLink(argv) {
-    for (const arg of argv.slice(1)) {
-        const raw = arg.startsWith('--study-link=') ? arg.slice('--study-link='.length) : arg;
-        if (raw.startsWith(`${STUDY_SCHEME}://`)) {
-            receiveStudyDeepLink(raw);
-            return; // latest-valid-wins buffering makes >1 argv link moot
-        }
+// Windows warm launch: clicking a link while Scrutinizer runs starts a second
+// process with the link in its argv. The lock makes that process forward its
+// argv to this one ('second-instance') and quit, so the running instance takes
+// the link. Windows only: macOS delivers links through 'open-url', and test
+// harnesses and dev runs start several instances on purpose.
+const useSingleInstanceLock = process.platform === 'win32' && process.env.TEST_MODE !== 'true';
+const isDuplicateInstance = useSingleInstanceLock && !app.requestSingleInstanceLock();
+
+if (isDuplicateInstance) {
+    // The running instance has our argv now. Skip argv intake so an invalid
+    // link shows its error once, in the instance that keeps running.
+    app.quit();
+} else {
+    if (useSingleInstanceLock) {
+        app.on('second-instance', (event, argv) => {
+            const link = studyLinkFromArgv(argv);
+            if (link) receiveStudyDeepLink(link);
+            focusMainWindow();
+        });
     }
-})(process.argv);
+
+    // Argv intake: Windows cold-launch delivers the deep link as a bare argv
+    // entry (per the v1 spec's Windows boundary), and --study-link=<url> gives
+    // dev/test launches a protocol-free path (macOS registration only works
+    // packaged). Runs before app ready, so the link buffers via pendingStudyLaunch.
+    const argvLink = studyLinkFromArgv(process.argv);
+    if (argvLink) receiveStudyDeepLink(argvLink);
+}
+
+// Bring the main window forward after a second-instance hand-off. A study
+// link has already been applied (applyStudyLaunch creates a window when there
+// is none); a plain relaunch with no window opens one.
+function focusMainWindow() {
+    if (!app.isReady()) return;
+    if (!mainWindow || mainWindow.isDestroyed()) {
+        if (!pendingStudyLaunch) createWindow(activeStudy ? activeStudy.launch : null);
+        return;
+    }
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+}
 
 function rebuildMenu() {
     // Ensure settings are initialized
     const radius = currentRadius || 180;
     const blur = currentBlur || 10;
-    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false, { navigateHistory }));
+    const menu = Menu.buildFromTemplate(buildMenuTemplate(sendToRenderer, sendToOverlays, radius, blur, currentMobileEmulation, currentAestheticMode, currentCongestionMode, currentEccentricityMode, currentSaliencyMapOn, currentStructureMapOn, currentSaliencyResolution, currentCongestionResolution, currentVisualMemory !== undefined ? currentVisualMemory : 0, activeStudy ? activeStudy.kind : false, { navigateHistory, chromaticPoolingOverride: currentChromaticPoolingOverride }));
     Menu.setApplicationMenu(menu);
 
     // Explicitly set for all non-HUD windows (Windows/Linux)
@@ -331,6 +362,12 @@ ipcMain.on('settings:page-changed', (event, url) => {
 app.on('aesthetic-mode-changed', (mode) => {
     if (activeStudy) return;
     currentAestheticMode = mode;
+    currentChromaticPoolingOverride = null; // the renderer drops its override in setAestheticMode()
+    rebuildMenu();
+});
+
+app.on('chromatic-pooling-changed', (on) => {
+    currentChromaticPoolingOverride = on;
     rebuildMenu();
 });
 
@@ -1838,6 +1875,7 @@ function applyRuntimeStateToGlobals(state) {
     currentEnabled = state.enabled;
     currentVisualMemory = state.visualMemory;
     currentComfortMode = state.comfortMode;
+    if (state.mode !== currentAestheticMode) currentChromaticPoolingOverride = null;
     currentAestheticMode = state.mode;
 }
 
@@ -4699,6 +4737,7 @@ function checkForAppUpdates({ manual = false } = {}) {
 
 // App Startup Logic
 app.whenReady().then(() => {
+    if (isDuplicateInstance) return; // quitting; the running instance has the link
     if (process.env.TEST_MODE === 'true' && process.env.TEST_BATCH_FILE) {
         runBatchCapture();
     } else if (process.env.TEST_MODE === 'true') {

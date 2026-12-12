@@ -65,6 +65,10 @@ function durableWrite(filePath, data, mode = 0o600) {
 }
 
 function syncDirectory(directoryPath) {
+    // Windows cannot flush a directory handle: Node opens it read-only and
+    // FlushFileBuffers refuses it (EPERM). NTFS journals the rename itself, so
+    // the file fsyncs plus the same-volume rename keep the contract there.
+    if (process.platform === 'win32') return;
     let fd;
     try {
         fd = fs.openSync(directoryPath, 'r');

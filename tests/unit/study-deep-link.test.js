@@ -275,3 +275,46 @@ describe('study session deep-link parser', () => {
         });
     });
 });
+
+describe('studyLinkFromArgv (Windows cold and warm launch)', () => {
+    const { studyLinkFromArgv } = require('../../shared/study-deep-link');
+    const link = 'scrutinizer://v1/task/start?target=https%3A%2F%2Fexample.com%2F&instructions=Find%20it';
+
+    it('finds a bare link after the executable, as Windows passes it', () => {
+        expect(studyLinkFromArgv(['C:\\Program Files\\Scrutinizer\\Scrutinizer.exe', link])).toBe(link);
+    });
+
+    it('finds the link among Chromium switches in a second-instance argv', () => {
+        const argv = ['Scrutinizer.exe', '--allow-file-access-from-files', '--original-process-start-time=1', link];
+        expect(studyLinkFromArgv(argv)).toBe(link);
+    });
+
+    it('accepts --study-link=<url> for dev and test launches', () => {
+        expect(studyLinkFromArgv(['electron', '.', `--study-link=${link}`])).toBe(link);
+    });
+
+    it('matches the scheme case-insensitively, leaving the rest to the parser', () => {
+        const upper = link.replace('scrutinizer://', 'Scrutinizer://');
+        expect(studyLinkFromArgv(['app.exe', upper])).toBe(upper);
+    });
+
+    it('never treats argv[0] as a link', () => {
+        expect(studyLinkFromArgv([link])).toBeNull();
+    });
+
+    it('returns null when there is no link or no argv', () => {
+        expect(studyLinkFromArgv(['app.exe', '.', 'https://example.com/'])).toBeNull();
+        expect(studyLinkFromArgv(undefined)).toBeNull();
+        expect(studyLinkFromArgv(['app.exe', 42, null])).toBeNull();
+    });
+
+    it('takes the first link when several are present', () => {
+        const second = link.replace('Find%20it', 'Other');
+        expect(studyLinkFromArgv(['app.exe', link, second])).toBe(link);
+    });
+
+    it('hands an invalid link through so the parser can report the error', () => {
+        const bad = 'scrutinizer://v1/task/start';
+        expect(studyLinkFromArgv(['app.exe', bad])).toBe(bad);
+    });
+});
