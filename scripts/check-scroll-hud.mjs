@@ -200,6 +200,7 @@ function launchApp(port) {
     // needs no network, and a window that fits a laptop screen.
     fs.writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({
         showWelcomePopup: false,
+        enabled: true,
         startPage: fixtureUrl(FIXTURE.window.file),
         windowBounds: { x: 40, y: 40, width: 1280, height: 860 },
         visualMemory: 0,
@@ -1242,11 +1243,9 @@ async function main() {
         const { hud, page } = conn;
         await waitFor('the HUD to initialize', () => hud.call(hudState), 30000);
         await hud.call(watchScans);
-        let st = await hud.call(hudState);
-        if (!st.enabled) {
-            await hud.evaluate("require('electron').ipcRenderer.emit('menu:toggle-foveal', {}); true");
-        }
-        st = await waitFor('foveation on, frames uploading, canvas visible',
+        // Wait for the profile's enabled setting to arrive. Toggling based on
+        // an earlier snapshot can race init-state and turn the effect off.
+        const st = await waitFor('foveation on, frames uploading, canvas visible',
             async () => { const s = await hud.call(hudState); return s.enabled && s.uploads > 3 && s.visible ? s : { ok: false, ...s }; }, 30000);
         console.log(`[check:scroll] HUD ${st.w}x${st.h} @${st.dpr}x, canvas ${st.canvasW}x${st.canvasH}; ` +
             `${RUNS.length} scroll and ${INTERACT_RUNS.length} interaction runs of ${DURATION} ms`);

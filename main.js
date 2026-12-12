@@ -1107,7 +1107,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
         x: savedBounds.x, // Always use saved position
         y: savedBounds.y,
         resizable: initialResizable,
-        show: false, // Wait for ready-to-show to prevent white flash
+        show: false, // Reveal once the local toolbar has loaded.
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true
@@ -1116,6 +1116,29 @@ function createScrutinizerWindow(startUrl, options = {}) {
     win.studyMode = Boolean(study);
     win.toolbarReady = false;
     win.hudReady = false;
+    let startupShown = false;
+    const showWhenShellReady = () => {
+        // The parent never loads a document: its content is in WebContentsViews.
+        // Waiting for the parent's ready-to-show leaves Windows on the splash.
+        // Show the parent as soon as the local toolbar is ready: keeping it
+        // hidden can also stall the child HUD's GPU initialization on Windows.
+        // A slow/offline start URL must not block access to the toolbar.
+        if (win.isDestroyed() || !win.toolbarReady) return;
+        const hud = win.scrutinizerHud;
+        if (!hud || hud.isDestroyed()) return;
+        if (!startupShown) {
+            startupShown = true;
+            win.show();
+            win.updateScrutinizerBounds();
+            hud.showInactive();
+        }
+        // Keep the splash until the effect's local page has initialized.
+        if (!win.hudReady) return;
+        if (splashWindow && !splashWindow.isDestroyed()) {
+            splashWindow.close();
+            splashWindow = null;
+        }
+    };
     win.latestBrowserScroll = { x: 0, y: 0 };
     win.latestInnerScroll = null;
     win.captureFrameSequence = 0;
@@ -1142,18 +1165,6 @@ function createScrutinizerWindow(startUrl, options = {}) {
     };
     win.on('resize', saveBounds);
     win.on('move', saveBounds);
-
-    // Show window when ready (Splash Screen handoff)
-    win.once('ready-to-show', () => {
-        // slight delay to ensure render process has painted at least one frame
-        setTimeout(() => {
-            win.show();
-            if (splashWindow && !splashWindow.isDestroyed()) {
-                splashWindow.close();
-                splashWindow = null;
-            }
-        }, 500);
-    });
 
     // Create content WebContentsView (the actual browser content)
     const contentView = new WebContentsView({
@@ -1198,6 +1209,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
         win.toolbarReady = true;
         toolbarView.webContents.send('toolbar:set-version', app.getVersion());
         sendStudyToolbarState(win);
+        showWhenShellReady();
     });
 
     // Add views to main window
@@ -1251,7 +1263,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
         transparent: true,
         frame: false,
         modal: false, // Not modal, but stays above parent
-        show: true, // Show by default for now (can toggle with ESC)
+        show: true, // Allow the HUD's WebGL initialization before the handoff.
         hasShadow: false,
         focusable: false, // Don't steal keyboard focus from browser
         webPreferences: {
@@ -1563,6 +1575,7 @@ function createScrutinizerWindow(startUrl, options = {}) {
             hudWindow.webContents.send('settings:init-state', initialState);
             sendStudyRuntimeState(win, { resetMemory: false });
         }
+        showWhenShellReady();
     });
 
 

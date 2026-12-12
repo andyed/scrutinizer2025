@@ -42,6 +42,7 @@
  * itself could not run (no app, no free port, a step timed out).
  *
  * usage: npm run check:study [-- --dpr=1] [--app=dist/mac-arm64/Scrutinizer.app]
+ *        Windows package: --app=dist/win-unpacked/Scrutinizer.exe
  *                             [--port=9450] [--out=dir] [--json=report.json] [--keep]
  *   --dpr forces the device scale factor (run --dpr=1 and the native 2x on
  *   a Retina Mac to cover both); --out copies the saved session directory
@@ -208,6 +209,15 @@ function launchApp(port, link) {
 
 async function stopApp(app) {
     if (!app || app.child.exitCode !== null || app.child.signalCode !== null) return;
+    if (process.platform === 'win32') {
+        // Killing only Electron's parent can leave renderers holding profile
+        // files open. Scope cleanup to this gate's spawned process tree.
+        const killer = spawn('taskkill.exe', ['/PID', String(app.child.pid), '/T', '/F'], {
+            stdio: 'ignore', windowsHide: true
+        });
+        await new Promise(resolve => { killer.once('error', resolve); killer.once('exit', resolve); });
+        if (app.child.exitCode !== null || app.child.signalCode !== null) return;
+    }
     // Signal only the process this script spawned.
     app.child.kill('SIGTERM');
     const done = await Promise.race([app.exited, sleep(8000).then(() => null)]);

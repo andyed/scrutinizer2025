@@ -26,7 +26,38 @@ function fakeBundle({ executable = 'Scrutinizer', version = '9.8.7', binary = tr
 describe('packagedApp', () => {
     const made = [];
     const make = (opts) => { const b = fakeBundle(opts); made.push(b.root); return b.bundle; };
+    const makeWindows = async ({ binary = true, asar = true } = {}) => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'packaged-app-win-test-'));
+        made.push(root);
+        const bundle = path.join(root, 'Windows build');
+        const source = path.join(root, 'source');
+        fs.mkdirSync(path.join(bundle, 'resources'), { recursive: true });
+        fs.mkdirSync(source);
+        fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.9.1' }));
+        const executable = path.join(bundle, 'Scrutinizer.exe');
+        if (binary) fs.writeFileSync(executable, '');
+        if (asar) await require('@electron/asar').createPackage(source, path.join(bundle, 'resources', 'app.asar'));
+        return executable;
+    };
     afterAll(() => made.forEach(r => fs.rmSync(r, { recursive: true, force: true })));
+
+    test('resolves a Windows executable and reads its actual archive version', async () => {
+        const binary = await makeWindows();
+        const app = packagedApp(binary);
+        expect(app.binary).toBe(binary);
+        expect(app.bundle).toBe(path.dirname(binary));
+        expect(app.appRoot).toBe(path.join(path.dirname(binary), 'resources', 'app.asar'));
+        expect(app.version).toBe('2.9.1');
+        expect(pathToFileURL(path.join(app.appRoot, 'renderer', 'study-interstitial.html')).href)
+            .toMatch(/\/resources\/app\.asar\/renderer\/study-interstitial\.html$/);
+    });
+
+    test('rejects incomplete Windows packages before launching a gate', async () => {
+        const missingBinary = await makeWindows({ binary: false });
+        const missingArchive = await makeWindows({ asar: false });
+        expect(() => packagedApp(missingBinary)).toThrow(/app executable missing/);
+        expect(() => packagedApp(missingArchive)).toThrow(/app\.asar missing/);
+    });
 
     test('finds the executable named in Info.plist, the app.asar and the version', () => {
         const bundle = make({ executable: 'Scrutinizer', version: '2.9.0' });
