@@ -76,14 +76,81 @@ function trail() {
 
 describe('atomic session-directory writer', () => {
     let rootDir;
+    const platformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform');
+    const simulatePlatform = value => Object.defineProperty(process, 'platform', { value });
 
     beforeEach(() => {
         rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scrutinizer-writer-'));
     });
 
     afterEach(() => {
+        jest.restoreAllMocks();
+        Object.defineProperty(process, 'platform', platformDescriptor);
         fs.rmSync(rootDir, { recursive: true, force: true });
     });
+
+    const input = () => ({
+        rootDir,
+        envelope: envelope(),
+        trailsByTaskId: { 'find-help': trail() },
+        stimuliByPageVisitId: { 'pv-001': PNG }
+    });
+
+    it('publishes on Windows when only directory fsync is unsupported (EPERM)', () => {
+        simulatePlatform('win32');
+        const realFsync = fs.fsyncSync;
+        let filesSynced = 0;
+        let directoriesAttempted = 0;
+        jest.spyOn(fs, 'fsyncSync').mockImplementation(fd => {
+            if (fs.fstatSync(fd).isDirectory()) {
+                directoriesAttempted += 1;
+                throw Object.assign(new Error('directory flush unsupported'), { code: 'EPERM' });
+            }
+            realFsync(fd);
+            filesSynced += 1;
+        });
+
+        const result = writeSessionDirectory(input());
+        expect(filesSynced).toBe(3); // trail, PNG, envelope must still be flushed
+        expect(directoriesAttempted).toBe(3);
+        expect(fs.existsSync(path.join(result.directoryPath, 'envelope.json'))).toBe(true);
+        expect(fs.readFileSync(path.join(result.directoryPath, 'stimuli', 'pv-001.png'))).toEqual(PNG);
+        expect(fs.readdirSync(rootDir)).toEqual([result.directoryName]);
+    });
+
+    it('does not ignore permission errors opening a Windows directory', () => {
+        simulatePlatform('win32');
+        const realOpen = fs.openSync;
+        const error = Object.assign(new Error('directory access denied'), { code: 'EPERM' });
+        jest.spyOn(fs, 'openSync').mockImplementation((file, flags, ...args) => {
+            if (flags === 'r') throw error;
+            return realOpen(file, flags, ...args);
+        });
+        expect(() => writeSessionDirectory(input())).toThrow(error);
+        expect(fs.readdirSync(rootDir)).toEqual([]);
+    });
+
+    it.each(['win32', 'darwin'])('never ignores file fsync failures on %s', platform => {
+        simulatePlatform(platform);
+        const error = Object.assign(new Error('file flush denied'), { code: 'EPERM' });
+        jest.spyOn(fs, 'fsyncSync').mockImplementation(() => { throw error; });
+        expect(() => writeSessionDirectory(input())).toThrow(error);
+        expect(fs.readdirSync(rootDir)).toEqual([]);
+    });
+
+    it.each([['darwin', 'EPERM'], ['darwin', 'EIO'], ['win32', 'EIO']])(
+        'propagates directory flush %s / %s errors', (platform, code) => {
+            simulatePlatform(platform);
+            const realFsync = fs.fsyncSync;
+            const error = Object.assign(new Error('directory flush failed'), { code });
+            jest.spyOn(fs, 'fsyncSync').mockImplementation(fd => {
+                if (fs.fstatSync(fd).isDirectory()) throw error;
+                return realFsync(fd);
+            });
+            expect(() => writeSessionDirectory(input())).toThrow(error);
+            expect(fs.readdirSync(rootDir)).toEqual([]);
+        }
+    );
 
     it('publishes the envelope, task trail, and promised stimulus together', () => {
         const result = writeSessionDirectory({

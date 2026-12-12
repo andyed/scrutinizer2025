@@ -72,7 +72,13 @@ function syncDirectory(directoryPath) {
     } catch (err) {
         // Some filesystems do not support directory fsync. File fsync + atomic
         // same-volume rename still preserves the no-partial-directory contract.
-        if (!err || !['EINVAL', 'EBADF', 'ENOTSUP'].includes(err.code)) throw err;
+        // Windows returns EPERM when flushing a directory opened read-only.
+        // Only tolerate that after open succeeds; access-denied errors opening
+        // the directory and all regular-file flush failures must still fail.
+        const unsupportedWindowsFlush = process.platform === 'win32' &&
+            fd !== undefined && err && err.code === 'EPERM';
+        if (!unsupportedWindowsFlush &&
+            (!err || !['EINVAL', 'EBADF', 'ENOTSUP'].includes(err.code))) throw err;
     } finally {
         if (fd !== undefined) fs.closeSync(fd);
     }
