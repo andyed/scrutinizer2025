@@ -1,0 +1,616 @@
+# The Scrutinizer suite plan, in the roadmaip format (~/Documents/dev/roadmaip/docs/SPEC.md).
+# Seeded from ROADMAP.md, TODO.md, docs/sprucing/, and sibling repos
+# (scrutinizer-moderator, scrutinizer-www, scrutinizer-figma).
+# Edit this file as the plan of record; scrutinizer-roadmap/plan/ is generated from it.
+
+schema = 1
+
+[roadmap]
+id = "scrutinizer"
+title = "Scrutinizer"
+current_phase = "wave-1-pilot"
+
+[[roadmap.reference]]
+kind = "overview"
+title = "Scrutinizer Roadmap (prose baseline)"
+ref = "ROADMAP.md"
+
+[[roadmap.reference]]
+kind = "backlog"
+title = "Scrutinizer TODO & post-isotropic audit"
+ref = "TODO.md"
+
+[[roadmap.reference]]
+kind = "plan"
+title = "Sprucing Roadmap (Phases 0-3)"
+ref = "docs/sprucing/README.md"
+
+[[roadmap.reference]]
+kind = "plan"
+title = "Wave Plan: Usability Pivot (2026-07-16)"
+ref = "docs/sprucing/wave-plan-2026-07.md"
+
+[[roadmap.reference]]
+kind = "spec"
+title = "Study Workbench Webapp Spec"
+ref = "docs/specs/study-workbench-webapp.md"
+
+[[roadmap.reference]]
+kind = "sibling"
+title = "Scrutinizer Study Workbench (scrutinizer-moderator)"
+ref = "../scrutinizer-moderator/README.md"
+
+[[roadmap.reference]]
+kind = "brand"
+title = "Scrutinizer Brand Guide (scrutinizer-www)"
+ref = "../scrutinizer-www/brand/README.md"
+
+[[roadmap.reference]]
+kind = "sibling"
+title = "Scrutinizer Figma Plugin (scrutinizer-figma)"
+ref = "../scrutinizer-figma/README.md"
+
+# ---- Lines ----
+
+[[line]]
+id = "instrument"
+title = "Instrument & Science (scrutinizer2025)"
+platforms = ["mac", "windows", "linux"]
+current_phase = "wave-1-pilot"
+
+[[line]]
+id = "workbench"
+title = "Study Workbench (scrutinizer-moderator)"
+platforms = ["web"]
+current_phase = "wb-1-library"
+
+[[line]]
+id = "www"
+title = "Public Site & Content (scrutinizer-www)"
+platforms = ["web"]
+current_phase = "wave-2-story"
+
+[[line]]
+id = "figma"
+title = "Figma Plugin (scrutinizer-figma)"
+platforms = ["figma"]
+rolling = true
+
+# ---- Instrument phases ----
+
+[[phase]]
+id = "sprucing-p0-p1"
+line = "instrument"
+title = "Phase 0-1 & Wave 0 (v2.8.0-2.8.1)"
+goal = "Close the science verification gap, establish the robustness floor, and ship macOS Study Links + smooth scrolling."
+ended = 2026-10-20
+
+[[phase]]
+id = "wave-1-pilot"
+line = "instrument"
+title = "Wave 1: Pilot & Capture Foundation"
+goal = "Run the first real moderated pilot study cleanly, pin deterministic DPR on captures, and complete DataCollector stream fusion."
+
+[[phase]]
+id = "phase-2-automation"
+line = "instrument"
+title = "Phase 2: Automation Ergonomics"
+goal = "Turn Scrutinizer from one-shot capture + AppleScript into a drivable localhost-controlled instrument with clean agent wiring."
+
+[[phase]]
+id = "phase-3-usability"
+line = "instrument"
+title = "Phase 3: Usability Platform"
+goal = "Ship ExperimentRunner, BubbleView click-to-deblur, and local behavioral instrumentation on top of the control plane."
+
+[[phase]]
+id = "science-and-reach"
+line = "instrument"
+title = "Science Calibration & Reach"
+goal = "Anchor bio-plausibility curves to human psychophysics, resolve L1 cortical geometry, and expand to jsPsych and cross-platform builds."
+
+# ---- Workbench phases ----
+
+[[phase]]
+id = "wb-1-library"
+line = "workbench"
+title = "WB-1: Session Library & Replay Slice"
+goal = "Import local session directories with integrity admission, compute CIF measures, and replay pointer/dwell trails."
+
+[[phase]]
+id = "wb-2-designer"
+line = "workbench"
+title = "WB-2: Study Designer"
+goal = "Resolve the authoring-surface split with scrutinizer-www and ship study-config + moderator packet authoring."
+
+[[phase]]
+id = "wb-3-5-analysis"
+line = "workbench"
+title = "WB-3 to WB-5: Reports & Episode Analytics"
+goal = "Complete attention maps, ISO 25062:2025 report generation, and approach-retreat episode analytics."
+
+# ---- WWW phases ----
+
+[[phase]]
+id = "wave-2-story"
+line = "www"
+title = "Wave 2: Align Public Story"
+goal = "Move scrutinizer-www off v2.7.0, surface Study Links, adopt glance framing, and ship the RFV usability-testing blog post."
+
+# ============================================================================
+# INSTRUMENT: Phase 0-1 & Wave 0 (Shipped)
+# ============================================================================
+
+[item.phase-0-science-verification]
+title = "Phase 0: Science verification gates & release hygiene (M1-M4, B3)"
+kind = "milestone"
+phase = "sprucing-p0-p1"
+rank = 10
+spec = "docs/sprucing/phase-0-science-verification.md"
+closed = { resolution = "done", at = 2026-10-19, by = "owner" }
+notes = "P0-1..P0-5 landed; v2.8.0 tagged at f8a5d2c. Crowding gate labeled known-failing-diagnostic; radial baseline re-frozen on mode 12."
+
+[item.phase-1-robustness-floor]
+title = "Phase 1: CI, clean-clone suite, tessdata provenance & tier stamping"
+kind = "milestone"
+phase = "sprucing-p0-p1"
+rank = 20
+spec = "docs/sprucing/phase-1-robustness-floor.md"
+closed = { resolution = "done", at = 2026-07-11, by = "agent" }
+notes = "All 7 tickets landed. Two small deferrals remain tracked: OCR RC-2.x warnings->failures and HUD pooling badge."
+
+[item.wave-0-study-links]
+title = "Wave 0 & v2.8.0/v2.8.1: Study Links (macOS), consent/debrief, and smooth scroll"
+kind = "milestone"
+phase = "sprucing-p0-p1"
+rank = 30
+spec = "docs/specs/usability-study-deep-links.md"
+docs = ["docs/sprucing/wave-plan-2026-07.md", "docs/specs/usability-study-multi-task-sessions.md"]
+closed = { resolution = "done", at = 2026-10-20, by = "owner" }
+notes = "v2.8.0 shipped Study Links (macOS), in-app consent/debrief (P3-5), and multi-task session sequencing. v2.8.1 shipped foveated scrolling."
+
+# ============================================================================
+# INSTRUMENT: Wave 1 — Pilot & Capture Foundation (Now)
+# ============================================================================
+
+[item.pilot-study-moderated]
+title = "Run moderated pilot study (2-3 participants) and publish findings memo"
+kind = "milestone"
+phase = "wave-1-pilot"
+rank = 10
+docs = ["docs/sprucing/wave-plan-2026-07.md", "docs/tutorials/usability-testing-practitioner-guide.md"]
+depends_on = ["wave-0-study-links"]
+done_when = [
+  { id = "participants", text = "2-3 moderated pilot sessions completed using the signed DMG and practitioner guide" },
+  { id = "memo", text = "Findings memo written (doubles as case-study blog post)" },
+]
+
+[item.p2-4-deterministic-dpr-pin]
+title = "P2-4: Deterministic DPR pin via CDP on TEST_MODE capture path"
+kind = "fix"
+phase = "wave-1-pilot"
+rank = 20
+spec = "docs/sprucing/phase-2-automation-ergonomics.md"
+docs = ["docs/sprucing/wave-plan-2026-07.md", "TODO.md"]
+done_when = [
+  { id = "cdp-override", text = "TEST_MODE capture targets pin deviceScaleFactor via Emulation.setDeviceMetricsOverride" },
+  { id = "manifest-dpr", text = "Capture manifest records effective DPR alongside compute tier" },
+]
+notes = "Pulled forward as Phase-2-lite prerequisite for reproducible bio-validation curves."
+
+[item.p3-2-data-collector]
+title = "P3-2: DataCollector stream fusion (behavioral + gaze + pipeline snapshots)"
+kind = "feature"
+phase = "wave-1-pilot"
+rank = 30
+spec = "docs/specs/session-capture-procedural-replay.md"
+docs = ["docs/sprucing/phase-3-usability-foundation.md", "docs/specs/human_subjects_data_collection.md"]
+depends_on = ["phase-1-robustness-floor"]
+done_when = [
+  { id = "procedural-verified", text = "Procedural write path (envelope + evtrack trail + per-visit PNGs) verified in packaged macOS build" },
+  { id = "stream-fusion", text = "Trial CSV and per-fixation pipeline-snapshot JSON emitted on one performance.now() clock" },
+]
+notes = "P3-2a substrate (evtrack + session-capture.js) and procedural write path landed in source 2026-07-25/26; packaged verification and pipeline-snapshot/behavioral fusion remain."
+
+[item.audit-cleanup-minors]
+title = "Audit cleanup minors (m2-m6): claims accuracy, golden summaries, off-center fixation"
+kind = "fix"
+phase = "wave-1-pilot"
+rank = 40
+docs = ["TODO.md"]
+done_when = [
+  { id = "m2-claims", text = "Headline prose claims relabeled to match evidence (pyrtools, C1 smoothstep, Figma scope, MAD)" },
+  { id = "m3-golden", text = "Empty summary-2.6.0.json populated or deleted and docs/golden/README.md updated" },
+  { id = "m4-m5-docs", text = "tier3_lessons_learned.md caveat banner added and v2.7.2 bundle retroactively documented" },
+  { id = "m6-fixation", text = "Off-center fixation capture defect resolved and provenance JSON reproducible" },
+]
+
+# ============================================================================
+# INSTRUMENT: Phase 2 — Automation Ergonomics
+# ============================================================================
+
+[item.p2-1-control-plane]
+title = "P2-1 / P2-2: Persistent localhost control plane & per-trial condition toggle"
+kind = "feature"
+phase = "phase-2-automation"
+rank = 10
+spec = "docs/sprucing/phase-2-automation-ergonomics.md"
+docs = ["docs/JSPSYCH_INTEGRATION_SPEC.md"]
+done_when = [
+  { id = "ipc-handlers", text = "Programmatic set-mode, set-enabled, and set-fixation IPC handlers work without app restart" },
+  { id = "http-ws", text = "127.0.0.1 control server enabled solely via CONTROL_PORT exposes session, state, and event-log endpoints" },
+]
+
+[item.p2-3-test-mode-isolation]
+title = "P2-3: TEST_MODE & control plane must not mutate persisted user settings"
+kind = "fix"
+phase = "phase-2-automation"
+rank = 20
+spec = "docs/sprucing/phase-2-automation-ergonomics.md"
+done_when = [
+  { id = "overlay", text = "TEST_MODE and CONTROL_PORT runs use an in-memory settings overlay and leave settings.json byte-unchanged" },
+]
+
+[item.p2-5-mcp-registration]
+title = "P2-5: Register scrutinizer-audit MCP server (.mcp.json) and agent posture"
+kind = "chore"
+phase = "phase-2-automation"
+rank = 30
+spec = "docs/sprucing/phase-2-automation-ergonomics.md"
+done_when = [
+  { id = "mcp-json", text = "scrutinizer2025/.mcp.json registers cli/mcp/server.js cleanly on fresh clone" },
+]
+
+# ============================================================================
+# INSTRUMENT: Phase 3 — Usability Platform
+# ============================================================================
+
+[item.p3-1-experiment-runner]
+title = "P3-1: ExperimentRunner (conditions x trials expansion & counterbalancing)"
+kind = "feature"
+phase = "phase-3-usability"
+rank = 10
+spec = "docs/sprucing/phase-3-usability-foundation.md"
+docs = ["docs/specs/human_subjects_data_collection.md", "docs/specs/usability-study-multi-task-sessions.md"]
+depends_on = ["p2-1-control-plane", "p3-2-data-collector"]
+done_when = [
+  { id = "counterbalance", text = "Pure sequencing + latin_square counterbalancing unit-tested via Jest" },
+  { id = "manifest-route", text = "Emits session launches compatible with scrutinizer://v1/session/start and drives conditions via control plane" },
+]
+
+[item.p3-3-bubbleview-mode]
+title = "P3-3: BubbleView click-to-deblur study paradigm + tutorial"
+kind = "feature"
+phase = "phase-3-usability"
+rank = 20
+spec = "docs/sprucing/phase-3-usability-foundation.md"
+depends_on = ["p3-1-experiment-runner", "p3-2-data-collector"]
+done_when = [
+  { id = "bubble-task", text = "Click-to-deblur mode reveals foveal bubble and records clicks via DataCollector" },
+  { id = "heatmap", text = "Produces page-space attention heatmap directly comparable to capture-fullpage-gazeplot.js" },
+  { id = "tutorial", text = "Ships with practitioner tutorial" },
+]
+
+[item.p3-4-renderer-behavioral-libs]
+title = "P3-4: Port clicksense / approach-retreat / reading-doppler into renderer (local sink)"
+kind = "feature"
+phase = "phase-3-usability"
+rank = 30
+spec = "docs/sprucing/phase-3-usability-foundation.md"
+depends_on = ["p3-2-data-collector"]
+done_when = [
+  { id = "local-sink", text = "Behavioral libs run in-renderer with local DataCollector sink (no PostHog cloud calls)" },
+]
+
+# ============================================================================
+# INSTRUMENT: Science Calibration & Reach
+# ============================================================================
+
+[item.psychophysics-calibration]
+title = "Calibrate foveation profile against human psychophysics"
+kind = "research"
+phase = "science-and-reach"
+rank = 10
+docs = ["TODO.md", "ROADMAP.md"]
+depends_on = ["p2-4-deterministic-dpr-pin"]
+done_when = [
+  { id = "human-anchors", text = "OCR gate thresholds anchored to human text-recognition-by-eccentricity and Bouma crowding" },
+]
+
+[item.l1-cortical-geometry-decision]
+title = "Decide L1 cortical-geometry gap (salvage sector pooling vs retire)"
+kind = "decision"
+phase = "science-and-reach"
+rank = 20
+docs = ["TODO.md"]
+depends_on = ["p2-4-deterministic-dpr-pin"]
+done_when = [
+  { id = "decision-recorded", text = "Either Gaussian-weighted sector overlap removes dithered-wedge artifacts or sector pooling is formally retired" },
+]
+
+[item.validate-bio-claims]
+title = "Validate Mode 17 CBM-2002 length-tuning & re-run Brown-metamer SSIM on mode 12"
+kind = "research"
+phase = "science-and-reach"
+rank = 30
+docs = ["TODO.md", "ROADMAP.md"]
+depends_on = ["p2-4-deterministic-dpr-pin"]
+done_when = [
+  { id = "cbm-2002", text = "Cavanaugh-Bair-Movshon 2002 synthetic-Gabor curve harness validates Mode 17" },
+  { id = "brown-ssim", text = "Per-eccentricity Brown-metamer SSIM re-run on default mode 12 at DPR-2" },
+]
+
+[item.biological-fidelity-next]
+title = "Biological fidelity upgrades (Tier 3 covariance, suprathreshold color, memory gradient, Bouma spacing)"
+kind = "feature"
+phase = "science-and-reach"
+rank = 40
+docs = ["ROADMAP.md"]
+depends_on = ["l1-cortical-geometry-decision"]
+done_when = [
+  { id = "memory-gradient", text = "Visual memory mask replaces hard 0.7 bypass with smooth blend" },
+  { id = "suprathreshold", text = "Contrast- and eccentricity-dependent chromatic exponents modeled per Jiang et al. 2022" },
+]
+
+[item.scanpath-validation-experiments]
+title = "Scanpath validation experiments (A-D) and CI attention audit"
+kind = "feature"
+phase = "science-and-reach"
+rank = 50
+spec = "docs/specs/scanpath-replay-spec.md"
+docs = ["ROADMAP.md"]
+done_when = [
+  { id = "experiments", text = "Experiments A-D (DoG vs Gaussian, chromatic pooling, congestion gating, saliency prediction) implemented" },
+]
+
+[item.jspsych-plugin]
+title = "jsPsych plugin for web-based peripheral vision experiments"
+kind = "feature"
+phase = "science-and-reach"
+rank = 60
+spec = "docs/JSPSYCH_INTEGRATION_SPEC.md"
+docs = ["ROADMAP.md", "docs/sprucing/wave-plan-2026-07.md"]
+depends_on = ["p2-1-control-plane"]
+done_when = [
+  { id = "plugin-ships", text = "Researchers can compare Scrutinizer peripheral filtering vs Gaussian blur in jsPsych" },
+]
+
+[item.cross-platform-distribution]
+title = "Windows Study Link delivery & Linux packaging"
+kind = "feature"
+phase = "science-and-reach"
+rank = 70
+docs = ["ROADMAP.md", "docs/specs/usability-study-deep-links.md", "docs/sprucing/wave-plan-2026-07.md"]
+done_when = [
+  { id = "win-deep-links", text = "Windows requestSingleInstanceLock + second-instance + argv parsing delivers Study Links" },
+  { id = "linux-pkg", text = "Linux packaging configured and release-verified" },
+]
+
+# ============================================================================
+# WORKBENCH (scrutinizer-moderator)
+# ============================================================================
+
+[item.wb1-session-library]
+title = "WB-1: Session Library, integrity admission & CIF measures (scrutinizer-moderator)"
+kind = "feature"
+phase = "wb-1-library"
+rank = 10
+spec = "docs/specs/study-workbench-webapp.md"
+docs = ["../scrutinizer-moderator/README.md"]
+depends_on = ["p3-2-data-collector"]
+done_when = [
+  { id = "admission", text = "Only captures passing envelope, linked-file, health, and non-empty trail checks are admitted" },
+  { id = "pilot-ready", text = "WB-1 imports and summarizes pilot study sessions end-to-end with zero analytics" },
+]
+notes = "Scaffold, admission gate, and WB-3 first replay slice (pointer path, scrubber, cursor-dwell heatmap) are already in scrutinizer-moderator."
+
+[item.wb2-authoring-surface-decision]
+title = "DECISION: WB-2 authoring surface — scrutinizer-moderator vs scrutinizer-www"
+kind = "decision"
+phase = "wb-2-designer"
+rank = 10
+spec = "docs/specs/study-workbench-webapp.md"
+docs = ["TODO.md", "../scrutinizer-moderator/README.md"]
+done_when = [
+  { id = "surface-chosen", text = "Decide (a) build WB-2 in scrutinizer-moderator and freeze www builder, or (b) keep lightweight builder in www and scope WB-2 to study-config + moderator packet" },
+]
+notes = "Both surfaces currently risk diverging after www's study-link-builder.html grew multi-task session support (2026-08-06)."
+
+[item.wb2-study-designer]
+title = "WB-2: Study Designer & moderator packet generator"
+kind = "feature"
+phase = "wb-2-designer"
+rank = 20
+spec = "docs/specs/study-workbench-webapp.md"
+docs = ["../scrutinizer-moderator/README.md"]
+depends_on = ["wb2-authoring-surface-decision"]
+done_when = [
+  { id = "designer", text = "Authors multi-task study configs and moderator packets using vendored shared/study-deep-link.js" },
+]
+
+[item.wb3-5-reports-and-episodes]
+title = "WB-3 to WB-5: Attention maps, ISO 25062:2025 report generator & episode analytics"
+kind = "feature"
+phase = "wb-3-5-analysis"
+rank = 10
+spec = "docs/specs/study-workbench-webapp.md"
+docs = ["../scrutinizer-moderator/README.md"]
+depends_on = ["wb1-session-library"]
+done_when = [
+  { id = "wb4-report", text = "WB-4 generates ISO 25062:2025 findings report from admitted sessions" },
+  { id = "wb5-episodes", text = "WB-5 computes approach-retreat episode analytics" },
+]
+
+# ============================================================================
+# PUBLIC SITE (scrutinizer-www)
+# ============================================================================
+
+[item.www-v28-and-glance-framing]
+title = "Move scrutinizer-www off v2.7.0, surface Study Links & adopt glance framing"
+kind = "feature"
+phase = "wave-2-story"
+rank = 10
+docs = ["docs/sprucing/wave-plan-2026-07.md", "../scrutinizer-www/CLAUDE.md"]
+done_when = [
+  { id = "landing", text = "Landing page reflects v2.8.x + Study Links and replaces 'See what your users actually see' overclaim with glance framing" },
+  { id = "surface-leads", text = "One lead per surface: www = design-team, README = researcher, guides = practitioner" },
+]
+
+[item.www-rfv-usability-blog]
+title = "Publish 'Usability testing with a Restricted Focus Viewer' blog post"
+kind = "feature"
+phase = "wave-2-story"
+rank = 20
+docs = ["docs/sprucing/wave-plan-2026-07.md", "../scrutinizer-www/CLAUDE.md"]
+relates = ["pilot-study-moderated"]
+done_when = [
+  { id = "post-live", text = "Post distinguishes RFV usability testing from static predictors and uniform blur" },
+]
+
+[item.www-fovi-post-citation-audit]
+title = "Complete citation audit on drafted FOVI blog post (2026-02-28)"
+kind = "chore"
+phase = "wave-2-story"
+rank = 30
+docs = ["../scrutinizer-www/CLAUDE.md"]
+done_when = [
+  { id = "citations-verified", text = "Draft moved out of src/blog/drafts/ once citations are audited" },
+]
+
+# ---- Blog & essay content audit (2026-12-10). Unplaced: no phase until Andy names one. ----
+
+[item.blog-drafts-off-live-site]
+title = "Stop publishing src/blog/drafts/ to the live site"
+kind = "fix"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+relates = ["www-fovi-post-citation-audit"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "drafts-404", text = "A URL under /blog/drafts/ on the live site returns 404 after a deploy" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit section 3. The build rsyncs all of src/blog/ into dist/blog/, so the FOVI post pulled for a citation audit is live at its drafts URL (HTTP 200 on 2026-12-10). Done 2026-12-11: scrutinizer-www df2d991 excludes drafts/ from the build; after the deploy both URLs under /blog/drafts/ returned 404."
+
+[item.blog-tech-briefs-current-state]
+title = "Rewrite the three tech briefs that carry correction callouts so the body is correct"
+kind = "post"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "color-search", text = "color-search.html no longer says the periphery is rod-dominated or that the RG/BY asymmetry is magno/parvo, and either describes the shipped model or is retitled as a dated proposal" },
+  { id = "congestion", text = "congestion-score.html states the F-pattern as Pernice (2017) does and presents the information-scent link as a hypothesis or drops it" },
+  { id = "color-sprint", text = "The v2.5 colour post is either retagged as a release post or reports Tier 3 as its one remaining check" },
+  { id = "no-callouts", text = "No page tagged Tech Brief contains a dated Update callout" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit sections 1.1 to 1.3. Rule applied: tech briefs reflect the current state; release posts keep history with annotations. Done 2026-12-11: scrutinizer-www 967d0bd. color-search describes the shipped model; the v2.5 colour post is retagged Release. Bowers et al. 2025 could not be read (403), so text resting on it was left as it was."
+
+[item.blog-canonical-quantities]
+title = "Give each quantity the blog cites one value, with its stimulus conditions, in one place"
+kind = "post"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "table", text = "One reference table lists fovea size, RG and BY half-sensitivity, E2 with its unit, the cardinal-edge advantage and the DoG band count, each with conditions and source" },
+  { id = "essay-aligned", text = "The peripheral-color essay and its viewing-geometry figure state the fovea consistently with the 1-degree-radius correction in the reading-span post" },
+  { id = "home-aligned", text = "The homepage E2 line states the unit the app uses, or says how its value maps to it" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit section 2. Historical release posts keep their text and get one end-of-post pointer to the table. Done 2026-12-11: scrutinizer-www 1f813a0 adds blog/reference-quantities.html. Its E2 row lists dog_e2 0.10 for modes 10 and 14, which matches shipped v2.9.1; update it when a release carries the revert to 0.15 (scrutinizer2025 0318e72)."
+
+[item.blog-validation-wording]
+title = "Use 'validated against' only for a passing comparison with human data"
+kind = "post"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+relates = ["validate-bio-claims"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "vocabulary", text = "A short house vocabulary (validated against / agrees with / checked against / tested) is written where post authors will find it" },
+  { id = "homepage-card", text = "The homepage card for the v2.5 colour post no longer says 'validated against Bowers 2025 and Mullen & Kingdom 2002'" },
+  { id = "summaries", text = "Blog index summaries and headings match what each post's own results say, including 'three bugs' for v2.1" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit sections 1.4 and 1.5. faq.html is the model: it states each result, failures included. Done 2026-12-11: scrutinizer-www 82a72d8. The vocabulary is in scrutinizer-www/CLAUDE.md under 'Words for evidence'."
+
+[item.blog-post-list-single-source]
+title = "Generate the blog index, sidebar and feed from one post list"
+kind = "chore"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "one-list", text = "blog/index.html, the sidebar and feed.xml list the same posts with the same titles, dates and tags" },
+  { id = "tags", text = "Each post has one of three tags (Release, Tech brief, Essay) and every release title carries its version" },
+  { id = "history-page", text = "project-history.html is listed, merged with primer/trajectory.html, or removed" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit section 4. color-search.html is missing from the index; the Tech Brief count is 4 against 5. 2026-12-11: one-list and tags met by scrutinizer-www 2704f4c (index and feed generated from POSTS in blog-shell.js). history-page met by scrutinizer-www 6ace71a: Andy approved removing project-history.html from the build (\"Yes, write and push\", 2026-12-11); it is in src/blog/drafts/ and returns 404 live."
+
+[item.blog-release-coverage]
+title = "DECISION: which releases get a blog post, then cover v2.7 to v2.9"
+kind = "decision"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+relates = ["www-rfv-usability-blog", "www-v28-and-glance-framing"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "rule", text = "A stated rule for which releases get a post (the release skill says major releases)" },
+  { id = "study-workflow", text = "A reader of the blog can learn that Scrutinizer runs Study Links and recorded studies" },
+  { id = "old-downloads", text = "Old release posts link the releases page, not a versioned installer" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit section 5. No post covers v2.7.0, v2.9.0 or v2.9.1, and the v2.8 post omits Study Links. The study-workflow criterion may be met by www-rfv-usability-blog. Done 2026-12-11 (scrutinizer-www c38cdaa), on Andy's \"Yes, write and push\": the rule is in scrutinizer-www/CLAUDE.md (a post when a release changes what a reader sees or does); blog/2026-12-11-v2.9.html covers Study Links and recorded sessions; the v2.8 post links the releases page. The release skill still says major releases."
+
+[item.blog-fixed-bug-register]
+title = "DECISION: how much fixed-bug narrative the older release posts keep"
+kind = "decision"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "decided", text = "Andy chooses: leave the bodies as history, or trim them to the one-sentence rule" },
+  { id = "first-impressions", text = "Titles, meta descriptions and index summaries no longer lead with bug counts or failed attempts" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit section 6. Two of Andy's rules pull apart here: blog posts keep the thinking at the time; a fixed bug gets one sentence. The reading-span post is about half post-mortem. Decided 2026-12-11 (Andy accepted the recommendation): bodies stay as history. scrutinizer-www c38cdaa removes the counts from the v2.6 meta description and the v2.1 summary."
+
+[item.blog-post-template]
+title = "One post template: reference block, DOI links, link previews, mode names, spelling"
+kind = "chore"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "references", text = "Every post has one reference block with one label, and each citation links to a DOI or stable URL" },
+  { id = "og", text = "Every blog page has og:description and og:image" },
+  { id = "mode-names", text = "Posts name a mode by what it does or its modes.json name; a mode number never stands alone" },
+  { id = "spelling", text = "color or colour is chosen once for the site" },
+  { id = "descriptor", text = "The product is described with one phrase across the homepage, FAQ, blog and README" },
+]
+closed = { resolution = "done", at = 2026-12-11, by = "agent" }
+notes = "www. Audit sections 7 and 8. The product-descriptor criterion overlaps the surface-leads criterion of www-v28-and-glance-framing. 2026-12-11: og met, and the one reference label, by scrutinizer-www ee0578d. references, mode-names and spelling ('color') met by scrutinizer-www a8a685f; DOIs checked against Crossref. descriptor met by scrutinizer-www b09561d: Andy chose \"Foveated vision simulator\" (2026-12-11). Nielsen 2006 (v1.8) and Morrone & Ross 1994 (v1.9) are still unlinked."
+
+[item.www-essay-pages-audit]
+title = "Finish the content audit: primer, drafts, reference pages and figures"
+kind = "chore"
+docs = ["docs/assessments/2026-12-10-blog-content-audit.md"]
+asked = "Andy, 2026-12-10: \"lets do a content audit of our blog and essays, look for consistency and clarity oppportunites, feel free to roadmaip opportunities\""
+done_when = [
+  { id = "primer", text = "primer/index.html read in full against the corrections already made on the blog (Oklab and the M/P pathways, version and line counts)" },
+  { id = "figures", text = "Each blog figure opened and its caption compared with what it shows" },
+  { id = "variants", text = "primer_zui/ and primer/index-marginalia.html are linked, or stop deploying" },
+  { id = "scope", text = "Andy says whether 'essays' includes the Mind Bending Pixels essays (Spinodal, Protoplasm, fly casting)" },
+]
+notes = "www. Audit sections 9 and 'Not checked'."
+
+# ============================================================================
+# FIGMA PLUGIN (scrutinizer-figma — rolling)
+# ============================================================================
+
+[item.figma-golden-parity]
+title = "Browser <-> Figma golden compare parity harness & populated summaries"
+kind = "feature"
+ships = [{ line = "figma" }]
+rank = 10
+docs = ["../scrutinizer-figma/README.md", "TODO.md"]
+relates = ["audit-cleanup-minors"]
+done_when = [
+  { id = "parity-green", text = "npm run golden-compare produces real SSIM/PSNR summary against scrutinizer-figma v1.5+ exports" },
+]
+notes = "Tracks Figma plugin visual parity against desktop Electron pipeline."
