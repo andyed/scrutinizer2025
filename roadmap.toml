@@ -414,19 +414,27 @@ docs = ["TODO.md", "../scrutinizer-moderator/README.md"]
 done_when = [
   { id = "surface-chosen", text = "Decide (a) build WB-2 in scrutinizer-moderator and freeze www builder, or (b) keep lightweight builder in www and scope WB-2 to study-config + moderator packet" },
 ]
-notes = "Both surfaces currently risk diverging after www's study-link-builder.html grew multi-task session support (2026-08-06)."
+asked = "Andy, 2026-12-23: \"feels like we could also just let agents build a test config, then we just document the config\""
+closed = { resolution = "done", at = 2026-12-23, by = "owner" }
+notes = "Both surfaces currently risk diverging after www's study-link-builder.html grew multi-task session support (2026-08-06). Decided 2026-12-23: neither (a) nor (b). Studies are authored as a config, by an agent or by hand, and the config is documented; no designer UI is built in scrutinizer-moderator. Andy's words are in asked; he then said \"Update the roadmap\" to Claude's proposal of a study file, a validate/link CLI and one reference doc, with the www builder kept as it is and not grown. The file, CLI, doc and www-builder freeze are Claude's reading of that decision, carried in wb2-study-designer. Basis: a study is already one session link of 2-8 task blocks with up to eight fields each, and shared/study-deep-link.js rejects anything else with a named error code, so an agent can draft, validate and correct a study without a form."
 
 [item.wb2-study-designer]
-title = "WB-2: Study Designer & moderator packet generator"
+title = "WB-2: Study file, validate/link CLI, config reference & moderator packet"
 kind = "feature"
 phase = "wb-2-designer"
 rank = 20
 spec = "docs/specs/study-workbench-webapp.md"
-docs = ["../scrutinizer-moderator/README.md"]
+docs = ["../scrutinizer-moderator/README.md", "docs/specs/usability-study-multi-task-sessions.md"]
 depends_on = ["wb2-authoring-surface-decision"]
+relates = ["p3-1-experiment-runner", "pilot-study-moderated"]
+asked = "Andy, 2026-12-23: \"feels like we could also just let agents build a test config, then we just document the config\""
 done_when = [
-  { id = "designer", text = "Authors multi-task study configs and moderator packets using vendored shared/study-deep-link.js" },
+  { id = "study-file", text = "A study file (JSON or TOML) holding the session-link fields compiles to a scrutinizer://v1/session/start link through a serializer in shared/, and the link parses back to the same study with parseStudyDeepLink" },
+  { id = "cli", text = "A CLI validates a study file, reporting the parser's error codes, and emits the session link plus a printable moderator packet" },
+  { id = "reference-doc", text = "One reference doc covers every field, its allowed values, the error codes and three worked studies" },
+  { id = "agent-authored", text = "An agent given only the reference doc and a target site writes a study file that validates and runs as a session", kind = "outcome" },
 ]
+notes = "Rescoped 2026-12-23 from 'Study Designer & moderator packet generator' (one criterion: 'Authors multi-task study configs and moderator packets using vendored shared/study-deep-link.js') after wb2-authoring-surface-decision: no designer UI. The id and placement are unchanged; the study file, serializer and CLI belong in scrutinizer2025 beside shared/study-deep-link.js, not in scrutinizer-moderator. Not checked on 2026-12-23: whether a link serializer already exists outside the www builder. Out of scope here: conditions x trials expansion and counterbalancing stay with p3-1-experiment-runner, and the validator checks syntax only, so task wording and fovea-radius guidance go in the reference doc. The pilot's study file is a candidate first use. docs/specs/study-workbench-webapp.md and ROADMAP.md step 7 still describe authoring inside the Workbench."
 
 [item.wb3-5-reports-and-episodes]
 title = "WB-3 to WB-5: Attention maps, ISO 25062:2025 report generator & episode analytics"
