@@ -23,6 +23,8 @@ Three automation entry points:
 | Run a quick sanity check before shader changes | `npm run capture-smoke` | 12 screenshots in `tests/smoke-captures/` |
 | Run the full golden capture suite | `npm run capture-golden` | Versioned PNGs in `tests/golden-captures/` |
 | Validate the congestion pipeline end-to-end | `npm run validate-congestion` | Comparison report |
+| Check a study file | `npm run study -- validate study.json` | Errors by field, or the link length |
+| Turn a study file into a Study Link | `npm run study -- link study.json --participant p01 --packet packet.md` | `scrutinizer://` link per participant, moderator sheet |
 | Build a signed macOS release | `npm run build` | `.dmg` in `dist/` |
 
 ---
@@ -99,6 +101,48 @@ node scrutinizer-audit.js https://example.com
 | 26–50 | Medium | Typical content pages |
 | 51–75 | High | Dense dashboards, media-heavy |
 | 76–100 | Extreme | Visually overwhelming |
+
+---
+
+## scrutinizer-study (study files)
+
+A study file is a JSON description of one moderated session: 2 to 8 ordered tasks, optional session defaults, and notes for the moderator. Its field names are the Study Link's parameter names. The CLI checks the file with the parser the app runs (`shared/study-deep-link.js`) and compiles it to a `scrutinizer://v1/session/start` link.
+
+```bash
+# Check a file. Exit 0 valid, 1 errors in the file, 2 bad usage or unreadable file.
+npm run study -- validate cli/examples/example-study.json
+npm run study -- validate study.json --json     # errors as { code, path, message }
+
+# Print the link. One per --participant; without it, the link as the file describes it.
+npm run study -- link study.json --participant p01 --participant p02
+
+# Also write a printable moderator sheet (Markdown).
+npm run study -- link study.json --participant p01 --packet packet.md
+
+# List every field and its allowed values (radii, mode ids, Visual Memory limits).
+npm run study -- schema --json
+```
+
+```json
+{
+  "study_file": 1,
+  "session_id": "nav-study",
+  "defaults": { "mode": 12, "fovea_radius_px": 45 },
+  "tasks": [
+    { "url": "https://example.com/", "task_id": "find-billing",
+      "instructions": "Update the address your bills are sent to.",
+      "success": "Reaches the billing address form." },
+    { "url": "https://example.com/", "task_id": "find-export", "fovea_radius_px": 90 }
+  ]
+}
+```
+
+- `study_file` and `tasks` are required, and each task needs a `url`. Everything else is optional.
+- A task may set `fovea_radius_px`, `mode`, `enabled`, `comfort_mode` or `visual_memory_limit` to override the session default for that task.
+- `title` and `notes` on the study, and `success` and `notes` on a task, appear only in the moderator sheet. They are not in the link.
+- Numbers and booleans are JSON numbers and booleans: `"mode": 12`, not `"mode": "12"`.
+- `participant_id` is an anonymous code, never a name.
+- Unknown fields are errors, so a misspelled field name is reported.
 
 ---
 

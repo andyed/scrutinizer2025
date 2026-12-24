@@ -1,0 +1,33 @@
+{
+  "study_file": 1,
+  "title": "Example: finding account settings",
+  "session_id": "example-nav-study",
+  "notes": "A template. Replace the pages and wording with your own before running a session.",
+  "defaults": {
+    "mode": 12,
+    "fovea_radius_px": 45,
+    "visual_memory_limit": 5
+  },
+  "tasks": [
+    {
+      "url": "https://example.com/",
+      "task_id": "find-billing",
+      "instructions": "You moved house last month. Update the address your bills are sent to.",
+      "success": "Reaches the billing address form."
+    },
+    {
+      "url": "https://example.com/",
+      "task_id": "find-export",
+      "instructions": "You want a copy of everything this service has stored about you. Find out how to get it.",
+      "success": "Reaches the data export page.",
+      "notes": "Reset to the home page before this task if the participant ended task 1 deep in settings."
+    },
+    {
+      "url": "https://example.com/",
+      "task_id": "close-account",
+      "instructions": "Find how to close your account.",
+      "fovea_radius_px": 90,
+      "success": "Reaches the account closure page."
+    }
+  ]
+}
