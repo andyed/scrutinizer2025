@@ -424,7 +424,7 @@ kind = "feature"
 phase = "wb-2-designer"
 rank = 20
 spec = "docs/specs/study-workbench-webapp.md"
-docs = ["../scrutinizer-moderator/README.md", "docs/specs/usability-study-multi-task-sessions.md"]
+docs = ["../scrutinizer-moderator/README.md", "docs/specs/usability-study-multi-task-sessions.md", "cli/README.md"]
 depends_on = ["wb2-authoring-surface-decision"]
 relates = ["p3-1-experiment-runner", "pilot-study-moderated"]
 asked = "Andy, 2026-12-23: \"feels like we could also just let agents build a test config, then we just document the config\""
@@ -434,7 +434,7 @@ done_when = [
   { id = "reference-doc", text = "One reference doc covers every field, its allowed values, the error codes and three worked studies" },
   { id = "agent-authored", text = "An agent given only the reference doc and a target site writes a study file that validates and runs as a session", kind = "outcome" },
 ]
-notes = "Rescoped 2026-12-23 from 'Study Designer & moderator packet generator' (one criterion: 'Authors multi-task study configs and moderator packets using vendored shared/study-deep-link.js') after wb2-authoring-surface-decision: no designer UI. The id and placement are unchanged; the study file, serializer and CLI belong in scrutinizer2025 beside shared/study-deep-link.js, not in scrutinizer-moderator. Not checked on 2026-12-23: whether a link serializer already exists outside the www builder. Out of scope here: conditions x trials expansion and counterbalancing stay with p3-1-experiment-runner, and the validator checks syntax only, so task wording and fovea-radius guidance go in the reference doc. The pilot's study file is a candidate first use. docs/specs/study-workbench-webapp.md and ROADMAP.md step 7 still describe authoring inside the Workbench."
+notes = "Rescoped 2026-12-23 from 'Study Designer & moderator packet generator' (one criterion: 'Authors multi-task study configs and moderator packets using vendored shared/study-deep-link.js') after wb2-authoring-surface-decision: no designer UI. The id and placement are unchanged; the study file, serializer and CLI belong in scrutinizer2025 beside shared/study-deep-link.js, not in scrutinizer-moderator. Built 2026-12-24 in dadd695 for the study-file and cli criteria: shared/study-file.js (serializer and validator), cli/scrutinizer-study.js (validate, link, schema; npm run study), cli/lib/study-packet.js and tests/unit/study-file.test.js; the study file is JSON only, and cli/README.md has the only write-up so far. Checked by round-tripping each link through parseStudyDeepLink and by the Jest unit suite; no generated link has been opened in the app. The www builder still builds links with its own code. Out of scope here: conditions x trials expansion and counterbalancing stay with p3-1-experiment-runner, and the validator checks syntax only, so task wording and fovea-radius guidance go in the reference doc. The pilot's study file is a candidate first use. docs/specs/study-workbench-webapp.md and ROADMAP.md step 7 still describe authoring inside the Workbench."
 
 [item.wb3-5-reports-and-episodes]
 title = "WB-3 to WB-5: Attention maps, ISO 25062:2025 report generator & episode analytics"
