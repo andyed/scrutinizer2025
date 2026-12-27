@@ -109,7 +109,7 @@ function validateLive(cfg, repoRoot) {
     // 1. Re-hash shared/modes.json, compare to pinned blob SHA, and verify
     //    mode 16's pipeline byte-for-byte matches cfg.pipeline.
     const modesPath = path.join(repoRoot, 'shared/modes.json');
-    const modesSha = blobSha(fs.readFileSync(modesPath));
+    const modesSha = blobSha(readRepoText(modesPath));
     if (cfg.modes_json_drift_pin?.file_blob_sha !== modesSha) {
         throw new Error(`shared/modes.json blob SHA drift: pinned ${cfg.modes_json_drift_pin?.file_blob_sha}, actual ${modesSha}. Either the pipeline is unchanged and the pin needs refreshing, or the pipeline has drifted — compare mode 16 to Arm-0 before refreshing.`);
     }
@@ -124,7 +124,7 @@ function validateLive(cfg, repoRoot) {
     //    sampleDoGReconstructed function still exists at the pinned line with
     //    the pinned signature prefix.
     const fragPath = path.join(repoRoot, 'renderer/shaders/peripheral.frag');
-    const fragBuf = fs.readFileSync(fragPath);
+    const fragBuf = readRepoText(fragPath);
     const fragSha = blobSha(fragBuf);
     if (cfg.pooled_stat_path?.file_blob_sha !== fragSha) {
         throw new Error(`peripheral.frag blob SHA drift: pinned ${cfg.pooled_stat_path?.file_blob_sha}, actual ${fragSha}. Review the diff before refreshing the pin.`);
@@ -145,7 +145,7 @@ function validateLive(cfg, repoRoot) {
     if (!fs.existsSync(fcPath)) {
         throw new Error(`feature_congestion_path.file does not exist: ${fcPath}`);
     }
-    const fcBuf = fs.readFileSync(fcPath);
+    const fcBuf = readRepoText(fcPath);
     const fcSha = blobSha(fcBuf);
     if (cfg.feature_congestion_path?.file_blob_sha !== fcSha) {
         throw new Error(`${cfg.feature_congestion_path.file} blob SHA drift: pinned ${cfg.feature_congestion_path?.file_blob_sha}, actual ${fcSha}.`);
@@ -164,6 +164,16 @@ function pipelinesEqual(a, b) {
         if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) return false;
     }
     return true;
+}
+
+// Read a tracked text file as git stores it. `.gitattributes` has
+// `* text=auto`, so a Windows checkout writes CRLF line endings while the blob
+// (and every pinned SHA) has LF. `git hash-object <path>` converts CRLF back to
+// LF before hashing; doing the same here keeps the pins valid on every
+// platform without editing them, since they are a preregistration record.
+function readRepoText(filePath) {
+    const buf = fs.readFileSync(filePath);
+    return buf.includes('\r\n') ? Buffer.from(buf.toString('utf-8').replace(/\r\n/g, '\n'), 'utf-8') : buf;
 }
 
 // Git blob SHA: same algorithm `git hash-object` uses, so pinned values can
@@ -189,7 +199,7 @@ function loadConfig(filePath) {
 
 module.exports = {
     canonicalize, validate, validateLive, hashConfig, hashPrefix, loadConfig,
-    blobSha, ALLOWED_TOP_LEVEL_KEYS,
+    blobSha, readRepoText, ALLOWED_TOP_LEVEL_KEYS,
 };
 
 if (require.main === module) {

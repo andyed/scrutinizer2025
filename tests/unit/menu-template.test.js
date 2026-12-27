@@ -167,3 +167,50 @@ describe('buildMenuTemplate — Go → Back / Forward', () => {
         expect(calls).toEqual([[win, 'back'], [win, 'forward']]);
     });
 });
+
+describe('buildMenuTemplate — Chromatic Pooling check mark follows the mode', () => {
+    const { chromaticPoolingForMode } = require(path.resolve(__dirname, '../../menu-template.js'));
+
+    function chromaticItem(modeId, actions = {}) {
+        const noop = () => {};
+        const template = buildMenuTemplate(
+            noop, noop,
+            180, 10, false, modeId, 0, 0, false, false, 256, 512, 0, false, actions
+        );
+        let found = null;
+        (function walk(items) {
+            for (const item of items) {
+                if (item.label === 'Chromatic Pooling (RG/YV)') found = item;
+                if (item.submenu) walk(item.submenu);
+            }
+        })(template);
+        expect(found).not.toBeNull();
+        return found;
+    }
+
+    it('is checked for a mode with chromatic_pooling: true (12, FOVI)', () => {
+        expect(chromaticPoolingForMode(12)).toBe(true);
+        expect(chromaticItem(12).checked).toBe(true);
+    });
+
+    it('is unchecked for a mode that leaves chromatic_pooling unset (2)', () => {
+        expect(chromaticPoolingForMode(2)).toBe(false);
+        expect(chromaticItem(2).checked).toBe(false);
+    });
+
+    it('shows a manual override instead of the mode value', () => {
+        expect(chromaticItem(12, { chromaticPoolingOverride: false }).checked).toBe(false);
+        expect(chromaticItem(2, { chromaticPoolingOverride: true }).checked).toBe(true);
+    });
+
+    it('treats a null override as "follow the mode"', () => {
+        expect(chromaticItem(2, { chromaticPoolingOverride: null }).checked).toBe(false);
+    });
+
+    it('agrees with modes.json for every registered mode', () => {
+        const modes = require(path.resolve(__dirname, '../../shared/modes.json')).modes;
+        for (const m of Object.values(modes)) {
+            expect(chromaticItem(m.id).checked).toBe(m.pipeline?.chromatic_pooling ?? false);
+        }
+    });
+});
