@@ -1,0 +1,38 @@
+{
+  "study_file": 1,
+  "title": "Pricing page: unaltered page first, then the peripheral rendering",
+  "session_id": "pricing-baseline-a",
+  "notes": "Order A: the unaltered task comes first. Copy this file, move the first task to the end and change session_id to pricing-baseline-b for the other half of the participants.",
+  "defaults": {
+    "mode": 12,
+    "fovea_radius_px": 45,
+    "enabled": true,
+    "comfort_mode": false,
+    "visual_memory_limit": 0
+  },
+  "tasks": [
+    {
+      "url": "https://example.com/pricing",
+      "task_id": "plan-for-five-unaltered",
+      "instructions": "Your team has five people. Find the cheapest plan that covers all of you.",
+      "enabled": false,
+      "success": "Names the plan and its monthly price.",
+      "notes": "Peripheral rendering is off for this task. The page looks as it does in any browser."
+    },
+    {
+      "url": "https://example.com/pricing",
+      "task_id": "plan-with-sso",
+      "instructions": "Your company requires single sign-on. Find the cheapest plan that includes it.",
+      "success": "Names the plan and its monthly price."
+    },
+    {
+      "url": "https://example.com/pricing",
+      "task_id": "plan-with-audit-logs-wide",
+      "instructions": "A colleague needs audit logs as well. Find the cheapest plan that includes them.",
+      "fovea_radius_px": 110,
+      "visual_memory_limit": 5,
+      "success": "Names the plan and its monthly price.",
+      "notes": "Wider clear area, and Visual Memory limited to 5 fixations."
+    }
+  ]
+}

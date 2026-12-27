@@ -144,6 +144,8 @@ npm run study -- schema --json
 - `participant_id` is an anonymous code, never a name.
 - Unknown fields are errors, so a misspelled field name is reported.
 
+Every field, allowed value and error code, with three worked studies: [docs/study-file-reference.md](../docs/study-file-reference.md).
+
 ---
 
 ## MCP Server

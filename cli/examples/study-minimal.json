@@ -1,0 +1,13 @@
+{
+  "study_file": 1,
+  "tasks": [
+    {
+      "url": "https://example.com/",
+      "instructions": "You want to know what this site is for. Find out."
+    },
+    {
+      "url": "https://example.org/",
+      "instructions": "Find who to contact about this site."
+    }
+  ]
+}
