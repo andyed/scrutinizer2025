@@ -731,6 +731,20 @@
         }
 
         /**
+         * The fovea radius in device pixels.
+         *
+         * `config.fovealRadius` is in CSS pixels: that is what the calibration
+         * tool computes (docs/foveal-calibration-logic.md) and what the radius
+         * menu, Study Links and saved settings carry. The canvas, the gaze
+         * position and the shader's u_resolution are in device pixels, so every
+         * use of the radius in that space goes through here. Without the scale
+         * a 2x display drew the fovea at half its calibrated angle.
+         */
+        get fovealRadiusPx() {
+            return this.config.fovealRadius * (this.dpr || 1);
+        }
+
+        /**
          * Main render frame — the pipeline orchestrator's core job.
          * Delegates to modules, then composes all state into a single renderer.render() call.
          */
@@ -758,7 +772,7 @@
             this.renderer.setPaneRegistration(scrollReg.paneRectUv, scrollReg.paneUv);
 
             // 2. Determine effective foveal radius
-            const effectiveRadius = this.enabled ? this.config.fovealRadius : 5000.0;
+            const effectiveRadius = this.enabled ? this.fovealRadiusPx : 5000.0;
 
             // 3. Update visual memory (fixation detection + buffer management)
             const useMask = this.enabled && this.visualMemory.isActive();
@@ -785,10 +799,10 @@
                 ? this.config.intensity * 0.6
                 : this.config.intensity;
 
-            // Comfort mode: +1° dead zone in normalized screen units (fovealRadius ≈ 1° in px)
+            // Comfort mode: +1° dead zone in normalized screen units (fovealRadiusPx ≈ 1° in device px)
             if (this.renderer) {
                 this.renderer.config.comfort_radius = this._comfortMode
-                    ? (this.config.fovealRadius / this.canvas.height)
+                    ? (this.fovealRadiusPx / this.canvas.height)
                     : 0.0;
             }
 
@@ -920,7 +934,7 @@
                 const synthDx = gazeFrameX / 2 - this._lastSynthGazeX;
                 const synthDy = gazeFrameY / 2 - this._lastSynthGazeY;
                 const synthDist = Math.sqrt(synthDx * synthDx + synthDy * synthDy);
-                const maxDrift = this.config.fovealRadius * 2.0; // ~5° at default radius
+                const maxDrift = this.fovealRadiusPx * 2.0; // ~5° at default radius
                 const driftExceeded = synthDist > maxDrift;
 
                 // Time-throttled content refresh: catches CSS animations and hover
@@ -940,7 +954,7 @@
                 if (canCompute && this.imageDataBuffer) {
                     // Downsample source to half-res using frame dimensions (not canvas)
                     const halfBuf = this._downsampleToHalf(this.imageDataBuffer, frameW, frameH);
-                    const halfFovea = this.config.fovealRadius / 2;
+                    const halfFovea = this.fovealRadiusPx / 2;
 
                     if (usePyramid) {
                         // Tier 2.75: Pyramid decompose → stats → synthesize
@@ -1027,7 +1041,7 @@
                 this.canvas.height,
                 gaze.x,
                 gaze.y,
-                this.config.fovealRadius,
+                this.fovealRadiusPx,
                 aspectRatio,
                 effectiveIntensity,
                 this.config.caStrength,
