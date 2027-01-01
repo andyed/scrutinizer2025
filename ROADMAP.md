@@ -136,6 +136,10 @@ Not in this plan: eye-tracker or webcam gaze input, and any server. Session fold
 
 ## Release history
 
+### v2.9.2: Fovea size on high-density displays (2027-01-01)
+- The fovea and the peripheral falloff are drawn at the calibrated size on high-density displays, and match a standard display at the same radius
+- Golden captures and validation baselines predate the change and are not yet re-captured
+
 ### v2.9.1: Menu and settings fixes (2026-12-10)
 - A new install keeps its foveal radius; Go → Back / Forward, Foveal Shape and Comfort Mode work from the menu
 - Foveal Passthrough is on by default and follows its menu item

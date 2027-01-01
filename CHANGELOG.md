@@ -2,18 +2,21 @@
 
 ## [Unreleased]
 
+## [2.9.2] - 2027-01-01
+
 ### Fixed
 
-- On a high-density display the fovea is drawn at the radius the setting asks for. The radius is in CSS pixels, as the calibration tool computes it, and the renderer now scales it by the display's pixel ratio before it reaches the shader. Before this a 2x display drew the fovea at half its calibrated angle. Peripheral falloff is measured in foveal radii, so the whole rendering widens on those displays and now matches a 1x display at the same setting.
-
-### Testing
-
-- Golden captures and the OCR and radial validation baselines were taken on a 2x display before this fix and have not been re-captured. On one run each of the OCR gate after the fix, parafoveal recognition rose from 26.5% to 60.3% in the FOVI Cortical Grid mode and from 31.0% to 64.8% in High-Key Ghosting; RC-2.1, 2.2, 2.3 and 2.5 pass before and after. RC-2.6 failed for one of the two modes both before and after, on 10 to 14 far-ring characters, so it does not separate the two.
-- The deep-periphery wash thresholds in `peripheral.frag` (10.5 to 13.5 foveal radii) were tuned under the old convention and have not been re-tuned. The note above them still describes the old convention; the file is left unedited because the Mind2Web Arm-0 config pins its hash.
+- On a high-density display the fovea is drawn at the size the foveal radius setting and the calibration tool give.
 
 ### Changed
 
+- On a high-density display the clear region and the peripheral falloff are twice as wide at the same radius setting, and match a standard display. A radius that was raised to compensate should be lowered.
 - `dog_e2` is back to 0.15 in modes 10, 14, 16 and 17. The 0.10 set in v2.7.3 never changed what these modes render: they have `cmf_enabled` on, and with it on `peripheral.frag` derives its band cutoffs from `cmf_a` and does not read `dog_e2`. Rendering is unchanged by this revert for the same reason. Mode 16's pipeline is byte-identical to mode 0's again, and the Mind2Web Arm-0 config and its pins are refreshed to match.
+
+### Testing
+
+- Golden captures and the OCR and radial validation baselines were taken on a high-density display before the radius change and have not been re-captured. On one run of the OCR gate before and after, RC-2.1, 2.2, 2.3 and 2.5 pass both times, and parafoveal recognition rose from 26.5% to 60.3% in FOVI Cortical Grid and from 31.0% to 64.8% in High-Key Ghosting. RC-2.6 failed for one of the two modes each time, on 10 to 14 far-ring characters.
+- The deep-periphery wash thresholds in `peripheral.frag` (10.5 to 13.5 foveal radii) were tuned before the radius change and have not been re-tuned. The note above them describes the earlier convention; the file is unedited because the Mind2Web Arm-0 config pins its hash.
 
 ## [2.9.1] - 2026-12-10
 
