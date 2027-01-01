@@ -109,6 +109,9 @@
             this.lastFrameBitmap = null;
             this.aestheticMode = 12; // FOVI Cortical Grid (Blauch): isotropic cortical sampling — restored default (was 14/Pyramid Mongrel); see audit 2026-06-05 B1
             this.dpr = window.devicePixelRatio || 1;
+            // Device pixels per CSS pixel in the overlay canvas's backing store.
+            // 1 until handleResize sizes the canvas; see fovealRadiusPx.
+            this.canvasScale = 1;
             this._congestionReportMode = 0;
             this._heatmapHiddenAt = 0;     // timestamp of last hide; drives the
                                            // stuck-timeout fallback restore.
@@ -499,6 +502,8 @@
                     // Propagate resize to VisualMemory mask canvas
                     this.visualMemory.resize(bufferWidth, bufferHeight);
                 }
+                // The buffer is now `dpr` device pixels per CSS pixel.
+                this.canvasScale = dpr;
             });
         }
 
@@ -731,17 +736,22 @@
         }
 
         /**
-         * The fovea radius in device pixels.
+         * The fovea radius in the canvas's own pixels.
          *
          * `config.fovealRadius` is in CSS pixels: that is what the calibration
          * tool computes (docs/foveal-calibration-logic.md) and what the radius
          * menu, Study Links and saved settings carry. The canvas, the gaze
-         * position and the shader's u_resolution are in device pixels, so every
-         * use of the radius in that space goes through here. Without the scale
-         * a 2x display drew the fovea at half its calibrated angle.
+         * position and the shader's u_resolution are in the canvas's backing
+         * pixels, which handleResize makes device pixels. Every use of the
+         * radius in that space goes through here. Without the scale a 2x
+         * display drew the fovea at half its calibrated angle.
+         *
+         * The factor is the canvas's scale, not window.devicePixelRatio: a
+         * canvas that was never resized (the memory test's harness) is still
+         * one backing pixel per CSS pixel whatever the display.
          */
         get fovealRadiusPx() {
-            return this.config.fovealRadius * (this.dpr || 1);
+            return this.config.fovealRadius * this.canvasScale;
         }
 
         /**
