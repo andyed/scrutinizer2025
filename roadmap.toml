@@ -622,3 +622,15 @@ done_when = [
   { id = "parity-green", text = "npm run golden-compare produces real SSIM/PSNR summary against scrutinizer-figma v1.5+ exports" },
 ]
 notes = "Tracks Figma plugin visual parity against desktop Electron pipeline."
+
+[item.rc26-floor-and-wash-removal]
+title = "Remove the deep-periphery wash and give RC-2.6 a floor above OCR noise"
+kind = "fix"
+relates = ["audit-cleanup-minors", "p2-4-deterministic-dpr-pin"]
+done_when = [
+  { id = "rc26-floor", text = "RC-2.6 in scripts/validate-peripheral-ocr.js only fails on a far-ring count that repeated captures show is above OCR noise, with the floor justified by measured run-to-run counts" },
+  { id = "wash-decided", text = "The deep-periphery wash in renderer/shaders/peripheral.frag is removed, or kept with a measurement that shows what it changes; Mind2Web Arm-0 pin refreshed either way" },
+  { id = "gates-rerun", text = "OCR gate run at least three times per mode (0 and 12) after the change, with the counts recorded" },
+]
+asked = "Andy, 2027-01-01: \"option 2 backlog\""
+notes = "Option 2 was Claude's wording in the v2.9.2 fovea-units follow-up: remove the wash and fix RC-2.6, instead of moving the wash thresholds. Measured 2027-01-01 on v2.9.2 at 2x (tests/ocr-test-page.html, Comfort Mode on): far-ring reads were 1 (mode 0) and 12-14 (mode 12) of 1429 baseline characters with the wash at 10.5-13.5, 8 and 10 at 5.25-6.75, and 0-3 and 13 with the wash off; near-ring reads were at most 4 of 664. The reads are fragments of one to four letters. RC-2.6 compares two rates below 1% and its 10-character guard sits inside that range; mode 12 failed it 6 of 6 runs under every wash setting. Andy decided the same day to keep the thresholds at 10.5-13.5 for now. The gates also read the host's Comfort Mode setting: with it off, the mode that fails RC-2.6 flips, so the floor should be set with that setting pinned."
