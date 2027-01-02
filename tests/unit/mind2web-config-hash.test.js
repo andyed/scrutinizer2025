@@ -74,7 +74,16 @@ const FRAG_PATH = path.join(REPO_ROOT, 'renderer/shaders/peripheral.frag');
 // and on that path sampleDoGReconstructed takes its cutoffs from cmf_a and never reads dog_e2,
 // so neither value changes a rendered pixel. Established by reading the shader; no capture was
 // compared. peripheral.frag is unchanged. validate() and validateLive() pass.
-const EXPECTED_HASH_PREFIX = '02df43b0c56d';
+// Refreshed 2027-01-01 (fovea-units note): comment-only edit in peripheral.frag. The note above
+// the deep-periphery wash thresholds now states the v2.9.2 convention (fovealRadius is CSS px,
+// converted to canvas px in scrutinizer.js before it reaches u_foveaRadius). Its blob SHA moved ->
+// pooled_stat_path.file_blob_sha refreshed -> the config's own hash moved. No shader code changed;
+// sampleDoGReconstructed still lives at the pinned line 357; validate() and validateLive() pass.
+// Not covered by any pin: v2.9.2 itself changed what Arm-0 renders on a 2x display. The radius
+// conversion is in renderer/scrutinizer.js, which this config does not pin, so the same
+// fovealRadius now covers twice the device pixels there while every pinned file stayed
+// byte-identical. Arm-0 captures from before and after v2.9.2 at 2x are not comparable.
+const EXPECTED_HASH_PREFIX = '44f8ce3f327d';
 
 describe('Mind2Web Arm-0 config hash', () => {
     let cfg;

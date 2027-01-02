@@ -1610,33 +1610,38 @@ vec3 processV4(vec2 uv, V1_Signal v1, LGN_Signal lgn, ModeConfig config, float d
     // local mean. Wash the reconstruction toward a coarse source sample (LOD 6 ≈
     // DC of the neighbourhood) so residual glyph contrast collapses.
     //
-    // Gate units: `dist / fovea_radius` is in shader fovea-radius units, so it
-    // tracks the `fovealRadius` setting — the robust formulation. NOTE the shader's
-    // foveal radius and the OCR/radial validators' `foveaRadiusPx` DISAGREE by ~2×,
-    // and it is a units-convention mismatch, NOT a capture artifact: the shader
-    // normalizes u_foveaRadius (= config.fovealRadius = 45, passed straight through
-    // scrutinizer.js:830 → webgl-renderer.js:881; scaleX never reaches the shader,
-    // it only drives the SVG debug overlay) by the PHYSICAL resolution height, so
-    // fovea ≈ 45 physical px ≈ 0.5° on a DPR-2 Retina panel — live and headless
-    // capture identically. The validators treat 45 as CSS px (1°) via
-    // foveaRadiusPx = round(45/1012 · imgH) ≈ 88px. So shader-normEcc ≈ 2×
-    // validator-normEcc, and this 10.5–13.5 gate ramps on at validator-normEcc ~5.4
-    // and is full by ~6.9 — it bites from within the near ring and washes the whole
-    // far ring, NOT the far ring alone. Wider than the label implies but harmless:
-    // the parafovea (validator 2–5×, RC-2.5) sits below the ramp and is untouched,
-    // the fovea→far trend stays monotone because the wash only ever lowers contrast
-    // (RC-2.2), and text this far out is unreadable regardless (RC-2.3). RC gates
-    // pass because their baselines were frozen from real DPR-2 captures and the
-    // thresholds tuned to actual shader output — the ring LABELS just don't match
-    // shader geometry. That 2× convention gap is a known, deferred calibration
-    // decision (task_b645463d, 2026-07-11: ship current state) — do NOT "fix" it by
-    // re-pinning this gate to the validators' fixed 45/1012 fraction.
+    // Gate units: `dist / fovea_radius` is in shader fovea-radius units, so the gate
+    // tracks the `fovealRadius` setting. Since v2.9.2 that setting is in CSS px:
+    // scrutinizer.js converts it to canvas px (`fovealRadiusPx` = fovealRadius x
+    // canvasScale, the device pixel ratio set in handleResize) before it reaches
+    // u_foveaRadius, and this shader divides by the canvas height. The default 45 is
+    // 90 device px on a 2x display, so one shader radius covers the same CSS extent at
+    // any pixel density. Before v2.9.2 the 45 was passed through as device px, and on
+    // a 2x display every distance in radii, this gate included, sat at half its
+    // present CSS extent.
+    //
+    // `dist` here already has the Comfort Mode dead zone subtracted (u_comfort_radius,
+    // one radius when Comfort Mode is on). With Comfort Mode on, the 10.5-13.5 ramp
+    // therefore runs from 11.5 to 14.5 radii of true distance from fixation.
+    //
+    // The OCR and radial validators measure rings with foveaRadiusPx =
+    // round(45/1012 x image height): 88 px on a 3840x1968 capture and 94 px on a
+    // 3840x2104 one, against 90 px here. Their ring labels now agree with shader
+    // geometry to within about 4%, so the ramp starts just inside the validators' far
+    // ring (10-30 radii) and leaves the near ring (5-10) and the parafovea (2-5, RC-2.5)
+    // untouched. The wash only ever lowers contrast, so the fovea-to-far trend stays
+    // monotone (RC-2.2).
+    //
+    // Measured 2027-01-01 on v2.9.2 at 2x (tests/ocr-test-page.html, Comfort Mode on,
+    // six captures per mode): far-ring reads were 1 of 1429 baseline characters in
+    // mode 0 and 12-14 in mode 12, all fragments of one to four letters. With the ramp
+    // at 5.25-6.75 the counts were 8 and 10; with the wash disabled, 0-3 and 13. The
+    // thresholds are the pre-v2.9.2 values, unchanged.
     //
     // Content-agnostic and monotone in eccentricity: on a flat field LOD 6 equals
     // the field, so it injects nothing (validate:radial:injection still passes);
     // on text it removes the phantom strokes. Shared by every DoG-based mode
-    // (0/1/12), so it lowers far phantoms uniformly rather than trading one mode's
-    // gate for another's (mode 0 far 16→6 chars; mode 12 stays clean at 7).
+    // (0/1/12).
     // Verify: node scripts/validate-peripheral-ocr.js --capture --mode 0.
     float farWash = smoothstep(10.5, 13.5, dist / max(fovea_radius, 0.001));
     if (farWash > 0.0) {
